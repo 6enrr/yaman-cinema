@@ -214,13 +214,13 @@ def watch_detail(media_type, item_id):
 
         # إذا لم يختر المستخدم حلقة محددة بعد، نمرر الرابط الأساسي الأصلي لـ vidsrc.me كما كان سابقاً
         if selected_season is not None and selected_episode is not None:
-            embed_url = f"https://vidsrc.me/embed/tv?tmdb={item_id}&season={active_season}&episode={active_episode}"
+            embed_url = f"https://embed.su/embed/tv/{item_id}/{active_season}/{active_episode}"
         else:
-            embed_url = f"https://vidsrc.me/embed/tv?tmdb={item_id}"
+            embed_url = f"https://embed.su/embed/tv/{item_id}"/1/1
     else:
         active_season = 1
         active_episode = 1
-        embed_url = f"https://vidsrc.me/embed/movie?tmdb={item_id}"
+        embed_url = f"https://embed.su/embed/movie/{item_id}"
 
     return render_template(
         "watch.html",
