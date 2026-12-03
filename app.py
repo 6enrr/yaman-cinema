@@ -5,7 +5,6 @@ import os
 
 app = Flask(__name__)
 
-# قراءة مفتاح TMDB من متغيرات البيئة (Environment Variables)
 API_KEY = os.environ.get("TMDB_API_KEY", "")
 
 CACHE = {}
@@ -216,15 +215,24 @@ def watch_detail(media_type, item_id):
             if selected_episode < 1 or selected_episode > episodes_count:
                 selected_episode = 1
 
-        embed_url = f"https://vidsrc.cc/v2/embed/tv/{item_id}/{selected_season}/{selected_episode}"
+        servers = [
+            {"name": "سيرفر 1 (VidLink)", "url": f"https://vidlink.pro/tv/{item_id}/{selected_season}/{selected_episode}"},
+            {"name": "سيرفر 2 (EmbedSu)", "url": f"https://embed.su/embed/tv/{item_id}/{selected_season}/{selected_episode}"},
+            {"name": "سيرفر 3 (VidSrc)", "url": f"https://vidsrc.me/embed/tv?tmdb={item_id}&season={selected_season}&episode={selected_episode}"},
+        ]
     else:
-        embed_url = f"https://vidsrc.cc/v2/embed/movie/{item_id}"
+        servers = [
+            {"name": "سيرفر 1 (VidLink)", "url": f"https://vidlink.pro/movie/{item_id}"},
+            {"name": "سيرفر 2 (EmbedSu)", "url": f"https://embed.su/embed/movie/{item_id}"},
+            {"name": "سيرفر 3 (VidSrc)", "url": f"https://vidsrc.me/embed/movie?tmdb={item_id}"},
+        ]
 
     return render_template(
         "watch.html",
         item=details,
         media_type=media_type,
-        embed_url=embed_url,
+        embed_url=servers[0]["url"],
+        servers=servers,
         seasons=seasons,
         selected_season=selected_season,
         selected_episode=selected_episode,
