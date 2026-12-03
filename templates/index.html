@@ -17,6 +17,9 @@
         input[type="text"] { padding: 10px; width: 280px; border-radius: 6px; border: 1px solid #30363d; background: #161b22; color: white; }
         button { padding: 10px 20px; border-radius: 6px; border: none; background: #238636; color: white; cursor: pointer; font-weight: bold; }
         button:hover { background: #2ea043; }
+        .server-switch { max-width: 950px; margin: 0 auto 12px auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .srv-btn { padding: 7px 14px; border-radius: 6px; border: 1px solid #30363d; background: #161b22; color: #c9d1d9; cursor: pointer; font-size: 13px; font-weight: bold; }
+        .srv-btn.active { background: #1f6feb; color: #ffffff; border-color: #388bfd; }
         .player-box { width: 100%; max-width: 950px; margin: 0 auto 20px auto; background: #000; border-radius: 12px; overflow: hidden; box-shadow: 0 0 25px rgba(88, 166, 255, 0.3); border: 1px solid #30363d; aspect-ratio: 16 / 9; }
         iframe { width: 100%; height: 100%; border: none; }
         .episodes-panel { max-width: 950px; margin: 0 auto 35px auto; background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 16px; }
@@ -55,11 +58,22 @@
     </div>
 
     {% if watch_id %}
+    <div class="server-switch">
+        <span style="color: #8b949e; font-size: 13px;">المشغل:</span>
+        {% if media_type in ('tv', 'anime') %}
+            <button type="button" class="srv-btn active" onclick="setPlayer(this, 'https://vidlink.pro/tv/{{ watch_id }}/{{ selected_season }}/{{ selected_episode }}?primaryColor=1f6feb&secondaryColor=161b22&iconColor=ffffff&autoplay=false&defaultLanguage=ar')">⚡ VidLink (سريع - ترجمة عربية)</button>
+            <button type="button" class="srv-btn" onclick="setPlayer(this, 'https://vidsrcme.ru/embed/tv?tmdb={{ watch_id }}&season={{ selected_season }}&episode={{ selected_episode }}')">🎬 VidSrc الرسمي (1080p + كل المسلسلات)</button>
+        {% else %}
+            <button type="button" class="srv-btn active" onclick="setPlayer(this, 'https://vidlink.pro/movie/{{ watch_id }}?primaryColor=1f6feb&secondaryColor=161b22&iconColor=ffffff&autoplay=false&defaultLanguage=ar')">⚡ VidLink (سريع - ترجمة عربية)</button>
+            <button type="button" class="srv-btn" onclick="setPlayer(this, 'https://vidsrcme.ru/embed/movie?tmdb={{ watch_id }}')">🎬 VidSrc الرسمي (1080p + ترجمات متعددة)</button>
+        {% endif %}
+    </div>
+
     <div class="player-box">
         {% if media_type in ('tv', 'anime') %}
-            <iframe src="https://vidlink.pro/tv/{{ watch_id }}/{{ selected_season }}/{{ selected_episode }}?primaryColor=1f6feb&secondaryColor=161b22&iconColor=ffffff&autoplay=false&defaultLanguage=ar" allowfullscreen></iframe>
+            <iframe id="mainPlayer" src="https://vidlink.pro/tv/{{ watch_id }}/{{ selected_season }}/{{ selected_episode }}?primaryColor=1f6feb&secondaryColor=161b22&iconColor=ffffff&autoplay=false&defaultLanguage=ar" allowfullscreen></iframe>
         {% else %}
-            <iframe src="https://vidlink.pro/movie/{{ watch_id }}?primaryColor=1f6feb&secondaryColor=161b22&iconColor=ffffff&autoplay=false&defaultLanguage=ar" allowfullscreen></iframe>
+            <iframe id="mainPlayer" src="https://vidlink.pro/movie/{{ watch_id }}?primaryColor=1f6feb&secondaryColor=161b22&iconColor=ffffff&autoplay=false&defaultLanguage=ar" allowfullscreen></iframe>
         {% endif %}
     </div>
 
@@ -109,5 +123,12 @@
         {% endfor %}
     </div>
 
+    <script>
+        function setPlayer(btn, url) {
+            document.getElementById('mainPlayer').src = url;
+            document.querySelectorAll('.srv-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+    </script>
 </body>
 </html>
