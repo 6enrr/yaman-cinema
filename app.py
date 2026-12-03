@@ -19,6 +19,9 @@ def get_tv_seasons(tv_id, selected_season):
         pass
     return seasons, episodes_count
 
+def pick_featured(items):
+    return next((i for i in items if i.get("backdrop_path") and i.get("overview")), items[0] if items else None)
+
 @app.route("/", methods=["GET"])
 def movies_home():
     query = request.args.get("q")
@@ -30,12 +33,19 @@ def movies_home():
         title_header = f"نتائج البحث عن الأفلام: {query}"
         movies = requests.get(url).json().get("results", [])
     else:
-        title_header = "🔥 أحدث وأشهر الأفلام"
+        title_header = "أحدث وأشهر الأفلام"
         for page in range(1, 4):
             url = f"https://api.themoviedb.org/3/movie/popular?api_key={API_KEY}&language=ar&page={page}"
             movies.extend(requests.get(url).json().get("results", []))
 
-    return render_template("index.html", items=movies, title_header=title_header, watch_id=watch_id, media_type="movie")
+    return render_template(
+        "index.html",
+        items=movies,
+        featured=pick_featured(movies),
+        title_header=title_header,
+        watch_id=watch_id,
+        media_type="movie"
+    )
 
 @app.route("/tv", methods=["GET"])
 def tv_home():
@@ -50,7 +60,7 @@ def tv_home():
         title_header = f"نتائج البحث عن المسلسلات: {query}"
         shows = requests.get(url).json().get("results", [])
     else:
-        title_header = "📺 أحدث وأشهر المسلسلات"
+        title_header = "أحدث وأشهر المسلسلات"
         for page in range(1, 4):
             url = f"https://api.themoviedb.org/3/tv/popular?api_key={API_KEY}&language=ar&page={page}"
             shows.extend(requests.get(url).json().get("results", []))
@@ -59,6 +69,7 @@ def tv_home():
     return render_template(
         "index.html",
         items=shows,
+        featured=pick_featured(shows),
         title_header=title_header,
         watch_id=watch_id,
         media_type="tv",
@@ -82,7 +93,7 @@ def anime_home():
         results = requests.get(url).json().get("results", [])
         animes = [item for item in results if 16 in item.get("genre_ids", []) and item.get("original_language") == "ja"]
     else:
-        title_header = "⛩️ أحدث وأشهر الأنميات"
+        title_header = "أحدث وأشهر الأنميات"
         for page in range(1, 4):
             url = f"https://api.themoviedb.org/3/discover/tv?api_key={API_KEY}&language=ar&with_genres=16&with_original_language=ja&sort_by=popularity.desc&page={page}"
             animes.extend(requests.get(url).json().get("results", []))
@@ -91,6 +102,7 @@ def anime_home():
     return render_template(
         "index.html",
         items=animes,
+        featured=pick_featured(animes),
         title_header=title_header,
         watch_id=watch_id,
         media_type="anime",
