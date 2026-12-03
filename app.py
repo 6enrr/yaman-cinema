@@ -43,7 +43,6 @@ ANIME_GENRES = [
 def add_security_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
-    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     return response
 
 def fetch_tmdb(endpoint, params=None):
@@ -200,24 +199,28 @@ def watch_detail(media_type, item_id):
         details["overview"] = en_details.get("overview", "لا تتوفر قصة لهذا العمل حالياً.")
 
     seasons = []
-    selected_season = request.args.get("s", default=1, type=int)
-    selected_episode = request.args.get("e", default=1, type=int)
+    selected_season = request.args.get("s", type=int)
+    selected_episode = request.args.get("e", type=int)
     episodes_count = 1
 
     if tmdb_type == "tv":
         seasons = [s for s in details.get("seasons", []) if s.get("season_number", 0) > 0]
-        if seasons:
-            valid_season_nums = [s["season_number"] for s in seasons]
-            if selected_season not in valid_season_nums:
-                selected_season = valid_season_nums[0]
-            current_season_obj = next((s for s in seasons if s["season_number"] == selected_season), seasons[0])
-            episodes_count = max(1, current_season_obj.get("episode_count", 1))
-            if selected_episode < 1 or selected_episode > episodes_count:
-                selected_episode = 1
+        active_season = selected_season if selected_season else (seasons[0]["season_number"] if seasons else 1)
+        active_episode = selected_episode if selected_episode else 1
 
-        embed_url = f"https://vidlink.pro/tv/{item_id}/{selected_season}/{selected_episode}?primaryColor=3b82f6&secondaryColor=1e293b&iconColor=ffffff&autoplay=false&defaultLanguage=ar"
+        if seasons:
+            current_season_obj = next((s for s in seasons if s["season_number"] == active_season), seasons[0])
+            episodes_count = max(1, current_season_obj.get("episode_count", 1))
+
+        # إذا لم يختر المستخدم حلقة محددة بعد، نمرر الرابط الأساسي الأصلي لـ vidsrc.me كما كان سابقاً
+        if selected_season is not None and selected_episode is not None:
+            embed_url = f"https://vidsrc.me/embed/tv?tmdb={item_id}&season={active_season}&episode={active_episode}"
+        else:
+            embed_url = f"https://vidsrc.me/embed/tv?tmdb={item_id}"
     else:
-        embed_url = f"https://vidlink.pro/movie/{item_id}?primaryColor=3b82f6&secondaryColor=1e293b&iconColor=ffffff&autoplay=false&defaultLanguage=ar"
+        active_season = 1
+        active_episode = 1
+        embed_url = f"https://vidsrc.me/embed/movie?tmdb={item_id}"
 
     return render_template(
         "watch.html",
@@ -225,8 +228,8 @@ def watch_detail(media_type, item_id):
         media_type=media_type,
         embed_url=embed_url,
         seasons=seasons,
-        selected_season=selected_season,
-        selected_episode=selected_episode,
+        selected_season=active_season,
+        selected_episode=active_episode,
         episodes_count=episodes_count
     )
 
