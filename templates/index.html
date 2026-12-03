@@ -9,7 +9,6 @@
         :root {
             --bg-main: #090d16;
             --bg-card: #131926;
-            --bg-pill: #1b2333;
             --border-color: #263147;
             --accent: #3b82f6;
             --accent-glow: rgba(59, 130, 246, 0.35);
@@ -50,7 +49,7 @@
             box-shadow: 0 0 15px var(--accent-glow);
         }
         .logo-title-wrap { display: flex; flex-direction: column; }
-        .logo-text { font-size: 24px; font-weight: bold; color: #ffffff; letter-spacing: 0.5px; }
+        .logo-text { font-size: 24px; font-weight: bold; color: #ffffff; }
         .logo-sub { font-size: 11px; color: var(--accent); font-weight: bold; }
 
         .search-box { display: flex; gap: 8px; }
@@ -62,7 +61,6 @@
             background: var(--bg-card);
             color: white;
             outline: none;
-            transition: 0.2s;
         }
         input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
         button {
@@ -73,19 +71,10 @@
             color: white;
             cursor: pointer;
             font-weight: bold;
-            transition: 0.2s;
         }
         button:hover { background: #2563eb; }
 
-        .nav-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-bottom: 22px;
-        }
-        .nav-tabs { display: flex; gap: 10px; flex-wrap: wrap; }
+        .nav-tabs { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
         .nav-btn {
             padding: 9px 20px;
             border-radius: 8px;
@@ -104,19 +93,18 @@
             box-shadow: 0 0 14px var(--accent-glow);
         }
 
-        .genre-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 25px; }
-        .genre-pill {
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 13px;
-            text-decoration: none;
-            background: var(--bg-pill);
-            color: var(--text-muted);
+        .player-box {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto 35px auto;
+            background: #000;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 0 28px var(--accent-glow);
             border: 1px solid var(--border-color);
-            transition: 0.2s;
+            aspect-ratio: 16 / 9;
         }
-        .genre-pill:hover { color: #ffffff; border-color: var(--accent); }
-        .genre-pill.active { background: #1e293b; color: #60a5fa; border-color: #60a5fa; font-weight: bold; }
+        iframe { width: 100%; height: 100%; border: none; }
 
         .hero-banner {
             position: relative;
@@ -170,9 +158,7 @@
             font-weight: bold;
             font-size: 15px;
             box-shadow: 0 0 18px var(--accent-glow);
-            transition: 0.2s;
         }
-        .hero-btn:hover { background: #2563eb; transform: translateY(-2px); }
 
         .section-title {
             border-right: 4px solid var(--accent);
@@ -190,7 +176,6 @@
             border: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
-            position: relative;
         }
         .card:hover {
             transform: translateY(-5px);
@@ -237,15 +222,6 @@
             transition: 0.2s;
         }
         .watch-btn:hover { background: var(--accent); color: #ffffff; border-color: var(--accent); }
-
-        .footer {
-            margin-top: 50px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border-color);
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 13px;
-        }
     </style>
 </head>
 <body>
@@ -259,33 +235,28 @@
                 </div>
             </a>
 
-            <form method="GET" action="{{ '/tv' if media_type == 'tv' else ('/anime' if media_type == 'anime' else '/') }}" class="search-box">
-                <input type="text" name="q" value="{{ query or '' }}" placeholder="{{ 'ابحث في المسلسلات...' if media_type == 'tv' else ('ابحث في الأنمي...' if media_type == 'anime' else 'ابحث في الأفلام...') }}" required>
+            <form method="GET" action="{{ '/tv' if media_type == 'tv' else '/' }}" class="search-box">
+                <input type="text" name="q" placeholder="{{ 'ابحث في المسلسلات...' if media_type == 'tv' else 'ابحث في الأفلام...' }}" required>
                 <button type="submit">بحث</button>
             </form>
         </div>
 
-        <div class="nav-row">
-            <div class="nav-tabs">
-                <a href="/" class="nav-btn {{ 'active' if media_type == 'movie' else '' }}">🎬 الأفلام</a>
-                <a href="/tv" class="nav-btn {{ 'active' if media_type == 'tv' else '' }}">📺 المسلسلات</a>
-                <a href="/anime" class="nav-btn {{ 'active' if media_type == 'anime' else '' }}">⛩️ الأنمي</a>
-            </div>
+        <div class="nav-tabs">
+            <a href="/" class="nav-btn {{ 'active' if media_type == 'movie' else '' }}">🎬 الأفلام</a>
+            <a href="/tv" class="nav-btn {{ 'active' if media_type == 'tv' else '' }}">📺 المسلسلات</a>
         </div>
 
-        {% if not query and genres %}
-        <div class="genre-bar">
-            {% set base_path = '/tv' if media_type == 'tv' else ('/anime' if media_type == 'anime' else '/') %}
-            {% for g in genres %}
-                <a href="{{ base_path }}{{ '?genre=' + g.id if g.id else '' }}"
-                   class="genre-pill {{ 'active' if selected_genre == g.id else '' }}">
-                    {{ g.name }}
-                </a>
-            {% endfor %}
+        {% if watch_id %}
+        <div class="player-box">
+            {% if media_type == 'tv' %}
+                <iframe src="https://vidsrc.me/embed/tv?tmdb={{ watch_id }}" allowfullscreen></iframe>
+            {% else %}
+                <iframe src="https://vidsrc.me/embed/movie?tmdb={{ watch_id }}" allowfullscreen></iframe>
+            {% endif %}
         </div>
         {% endif %}
 
-        {% if featured and not query %}
+        {% if featured and not watch_id %}
         <div class="hero-banner" style="background-image: url('https://image.tmdb.org/t/p/original{{ featured.backdrop_path }}');">
             <div class="hero-overlay">
                 <span class="hero-tag">✨ الأكثر رواجاً الآن</span>
@@ -293,28 +264,23 @@
                 <div class="hero-meta">
                     <span>⭐ {{ "%.1f"|format(featured.vote_average or 0) }}</span>
                     {% set f_date = featured.release_date or featured.first_air_date %}
-                    {% if f_date %}
-                        <span>📅 {{ f_date[:4] }}</span>
-                    {% endif %}
+                    {% if f_date %}<span>📅 {{ f_date[:4] }}</span>{% endif %}
                 </div>
                 <p class="hero-overview">{{ featured.overview }}</p>
-                <a href="/watch/{{ media_type }}/{{ featured.id }}" class="hero-btn">▶ مشاهدة الآن</a>
+                <a href="/{{ 'tv' if media_type == 'tv' else '' }}?watch={{ featured.id }}" class="hero-btn">▶ مشاهدة الآن</a>
             </div>
         </div>
         {% endif %}
 
         <h2 class="section-title">{{ title_header }}</h2>
 
-        {% if items %}
         <div class="grid">
             {% for item in items %}
             <div class="card">
-                <a href="/watch/{{ media_type }}/{{ item.id }}" class="poster-wrap">
+                <a href="/{{ 'tv' if media_type == 'tv' else '' }}?watch={{ item.id }}" class="poster-wrap">
                     <span class="rating-badge">⭐ {{ "%.1f"|format(item.vote_average or 0) }}</span>
                     {% set release = item.release_date or item.first_air_date %}
-                    {% if release %}
-                        <span class="year-badge">{{ release[:4] }}</span>
-                    {% endif %}
+                    {% if release %}<span class="year-badge">{{ release[:4] }}</span>{% endif %}
 
                     {% if item.poster_path %}
                         <img src="https://image.tmdb.org/t/p/w500{{ item.poster_path }}" alt="{{ item.title or item.name }}" loading="lazy">
@@ -326,17 +292,10 @@
                 </a>
                 <div class="card-body">
                     <div class="card-title" title="{{ item.title or item.name }}">{{ item.title or item.name }}</div>
-                    <a href="/watch/{{ media_type }}/{{ item.id }}" class="watch-btn">▶ تفاصيل ومشاهدة</a>
+                    <a href="/{{ 'tv' if media_type == 'tv' else '' }}?watch={{ item.id }}" class="watch-btn">▶ مشاهدة الآن</a>
                 </div>
             </div>
             {% endfor %}
-        </div>
-        {% else %}
-            <p style="color: #94a3b8; text-align: center; padding: 40px 0;">لا توجد نتائج مطابقة حالياً.</p>
-        {% endif %}
-
-        <div class="footer">
-            جميع الحقوق محفوظة © يمان سينما | Yaman Cinema
         </div>
     </div>
 </body>
