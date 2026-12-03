@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ item.title or item.name }} | يمان سينما</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='Yaman Cinema Neon Popcorn Logo.png') }}">
+    <style>
+        body { background-color: #090d16; color: #f8fafc; font-family: Tahoma, Arial, sans-serif; margin: 0; padding: 20px; }
+        .container { max-width: 1050px; margin: 0 auto; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #263147; padding-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+        .logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .logo-img { height: 44px; width: 44px; object-fit: cover; border-radius: 50%; border: 2px solid #3b82f6; }
+        .logo-text { font-size: 22px; font-weight: bold; color: #ffffff; }
+        .back-btn { padding: 9px 18px; background: #131926; color: #cbd5e1; text-decoration: none; border-radius: 8px; border: 1px solid #263147; font-weight: bold; }
+        .hero-card { background: #131926; border: 1px solid #263147; border-radius: 14px; padding: 25px; display: flex; gap: 25px; margin-bottom: 25px; flex-wrap: wrap; }
+        .poster { width: 210px; border-radius: 10px; object-fit: cover; border: 1px solid #263147; }
+        .details { flex: 1; min-width: 260px; }
+        .title { font-size: 26px; font-weight: bold; margin: 0 0 10px 0; }
+        .meta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; font-size: 14px; }
+        .badge { background: #1b2333; padding: 5px 11px; border-radius: 6px; border: 1px solid #263147; }
+        .overview { line-height: 1.8; color: #cbd5e1; font-size: 15px; }
+        .player-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+        .toggle-btn { padding: 8px 16px; background: #dc2626; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .toggle-btn.show { background: #16a34a; }
+        .player-box { width: 100%; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #263147; aspect-ratio: 16 / 9; margin-bottom: 25px; }
+        iframe { width: 100%; height: 100%; border: none; }
+        .selector-box { background: #131926; border: 1px solid #263147; border-radius: 14px; padding: 20px; margin-bottom: 30px; }
+        .selector-title { font-size: 17px; font-weight: bold; margin: 0 0 12px 0; color: #60a5fa; }
+        .btn-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+        .ep-btn { padding: 8px 14px; background: #1b2333; color: #cbd5e1; text-decoration: none; border-radius: 6px; border: 1px solid #263147; font-size: 14px; font-weight: bold; }
+        .ep-btn.active { background: #3b82f6; color: #ffffff; border-color: #3b82f6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <a href="/" class="logo-container">
+                <img src="{{ url_for('static', filename='Yaman Cinema Neon Popcorn Logo.png') }}" alt="Logo" class="logo-img" onerror="this.style.display='none'">
+                <span class="logo-text">يمان سينما</span>
+            </a>
+            <a href="{{ '/tv' if media_type == 'tv' else ('/anime' if media_type == 'anime' else '/') }}" class="back-btn">
+                ↩ العودة إلى {{ 'المسلسلات' if media_type == 'tv' else ('الأنمي' if media_type == 'anime' else 'الأفلام') }}
+            </a>
+        </div>
+
+        <div class="hero-card">
+            {% if item.poster_path %}
+                <img class="poster" src="https://image.tmdb.org/t/p/w500{{ item.poster_path }}" alt="{{ item.title or item.name }}">
+            {% else %}
+                <img class="poster" src="https://via.placeholder.com/500x750?text=No+Poster" alt="No Image">
+            {% endif %}
+            <div class="details">
+                <h1 class="title">{{ item.title or item.name }}</h1>
+                <div class="meta">
+                    <span class="badge">⭐ {{ "%.1f"|format(item.vote_average or 0) }}</span>
+                    {% set release = item.release_date or item.first_air_date %}
+                    {% if release %}<span class="badge">📅 {{ release[:4] }}</span>{% endif %}
+                    {% for genre in item.genres %}<span class="badge">{{ genre.name }}</span>{% endfor %}
+                </div>
+                <p class="overview">{{ item.overview }}</p>
+            </div>
+        </div>
+
+        <div class="player-controls">
+            <span>
+                {% if media_type in ('tv', 'anime') %}
+                    المشغل الحالي: <strong>الموسم {{ selected_season }} - الحلقة {{ selected_episode }}</strong>
+                {% else %}
+                    المشغل الحالي: <strong>مشاهدة الفيلم</strong>
+                {% endif %}
+            </span>
+            <button id="togglePlayerBtn" class="toggle-btn" onclick="togglePlayer()">✕ إغلاق المشغل</button>
+        </div>
+
+        <div id="playerContainer" class="player-box">
+            <iframe src="{{ embed_url }}" allowfullscreen referrerpolicy="origin"></iframe>
+        </div>
+
+        {% if media_type in ('tv', 'anime') and seasons %}
+        <div class="selector-box">
+            <h3 class="selector-title">📂 اختر الموسم</h3>
+            <div class="btn-grid">
+                {% for season in seasons %}
+                    <a href="/watch/{{ media_type }}/{{ item.id }}?s={{ season.season_number }}&e=1"
+                       class="ep-btn {{ 'active' if season.season_number == selected_season else '' }}">
+                        الموسم {{ season.season_number }}
+                    </a>
+                {% endfor %}
+            </div>
+            <h3 class="selector-title">🎬 اختر الحلقة (الموسم {{ selected_season }})</h3>
+            <div class="btn-grid">
+                {% for ep in range(1, episodes_count + 1) %}
+                    <a href="/watch/{{ media_type }}/{{ item.id }}?s={{ selected_season }}&e={{ ep }}"
+                       class="ep-btn {{ 'active' if ep == selected_episode else '' }}">
+                        الحلقة {{ ep }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function togglePlayer() {
+            const box = document.getElementById('playerContainer');
+            const btn = document.getElementById('togglePlayerBtn');
+            if (box.style.display === 'none') {
+                box.style.display = 'block';
+                btn.textContent = '✕ إغلاق المشغل';
+                btn.classList.remove('show');
+            } else {
+                box.style.display = 'none';
+                btn.textContent = '▶ إظهار المشغل';
+                btn.classList.add('show');
+            }
+        }
+    </script>
+</body>
+</html>
