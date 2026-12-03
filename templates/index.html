@@ -249,9 +249,9 @@
         {% if watch_id %}
         <div class="player-box">
             {% if media_type == 'tv' %}
-                <iframe src="https://vidsrc.pm/embed/tv?tmdb={{ watch_id }}" allowfullscreen></iframe>
+                <iframe referrerpolicy="no-referrer" src="https://vidsrc.pm/embed/tv?tmdb={{ watch_id }}" allowfullscreen></iframe>
             {% else %}
-                <iframe src="https://vidsrc.pm/embed/movie?tmdb={{ watch_id }}" allowfullscreen></iframe>
+                <iframe referrerpolicy="no-referrer" src="https://vidsrc.pm/embed/movie?tmdb={{ watch_id }}" allowfullscreen></iframe>
             {% endif %}
         </div>
         {% endif %}
