@@ -216,9 +216,9 @@ def watch_detail(media_type, item_id):
             if selected_episode < 1 or selected_episode > episodes_count:
                 selected_episode = 1
 
-        embed_url = f"https://vidsrc.me/embed/tv?tmdb={item_id}&season={selected_season}&episode={selected_episode}"
+        embed_url = f"https://vidsrc.xyz/embed/tv/{item_id}/{selected_season}/{selected_episode}"
     else:
-        embed_url = f"https://vidsrc.me/embed/movie?tmdb={item_id}"
+        embed_url = f"https://vidsrc.xyz/embed/movie/{item_id}"
 
     return render_template(
         "watch.html",
