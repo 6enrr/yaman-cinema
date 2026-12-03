@@ -5,7 +5,7 @@ import os
 
 app = Flask(__name__)
 
-# قراءة مفتاح TMDB من متغيرات البيئة (Environment Variables) لحمايته من الظهور في GitHub
+# قراءة مفتاح TMDB من متغيرات البيئة (Environment Variables)
 API_KEY = os.environ.get("TMDB_API_KEY", "")
 
 CACHE = {}
@@ -216,9 +216,9 @@ def watch_detail(media_type, item_id):
             if selected_episode < 1 or selected_episode > episodes_count:
                 selected_episode = 1
 
-        embed_url = f"https://vidsrc.xyz/embed/tv/{item_id}/{selected_season}/{selected_episode}"
+        embed_url = f"https://vidsrc.cc/v2/embed/tv/{item_id}/{selected_season}/{selected_episode}"
     else:
-        embed_url = f"https://vidsrc.xyz/embed/movie/{item_id}"
+        embed_url = f"https://vidsrc.cc/v2/embed/movie/{item_id}"
 
     return render_template(
         "watch.html",
