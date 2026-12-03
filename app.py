@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect
 import requests
 import os
 
@@ -46,6 +46,16 @@ def tv_home():
 
     featured = next((s for s in shows if s.get("backdrop_path") and s.get("overview")), shows[0] if shows else None)
     return render_template("index.html", items=shows, featured=featured, title_header=title_header, watch_id=watch_id, media_type="tv")
+
+@app.route("/watch/<media_type>/<int:item_id>")
+def redirect_old_watch(media_type, item_id):
+    if media_type == "tv":
+        return redirect(f"/tv?watch={item_id}")
+    return redirect(f"/?watch={item_id}")
+
+@app.errorhandler(404)
+def fallback(e):
+    return redirect("/")
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
