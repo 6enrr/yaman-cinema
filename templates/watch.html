@@ -21,9 +21,6 @@
         .badge { background: #1b2333; padding: 5px 11px; border-radius: 6px; border: 1px solid #263147; }
         .overview { line-height: 1.8; color: #cbd5e1; font-size: 15px; }
         .player-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
-        .server-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-        .srv-btn { padding: 7px 13px; background: #1b2333; color: #cbd5e1; border: 1px solid #263147; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
-        .srv-btn.active { background: #3b82f6; color: #ffffff; border-color: #3b82f6; }
         .toggle-btn { padding: 8px 16px; background: #dc2626; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
         .toggle-btn.show { background: #16a34a; }
         .player-box { width: 100%; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #263147; aspect-ratio: 16 / 9; margin-bottom: 25px; }
@@ -66,18 +63,18 @@
         </div>
 
         <div class="player-controls">
-            <div class="server-bar">
-                {% for srv in servers %}
-                    <button type="button" class="srv-btn {{ 'active' if loop.first else '' }}" onclick="switchServer('{{ srv.url }}', this)">
-                        {{ srv.name }}
-                    </button>
-                {% endfor %}
-            </div>
+            <span>
+                {% if media_type in ('tv', 'anime') %}
+                    المشغل الحالي: <strong>الموسم {{ selected_season }} - الحلقة {{ selected_episode }}</strong>
+                {% else %}
+                    المشغل الحالي: <strong>مشاهدة الفيلم</strong>
+                {% endif %}
+            </span>
             <button id="togglePlayerBtn" class="toggle-btn" onclick="togglePlayer()">✕ إغلاق المشغل</button>
         </div>
 
         <div id="playerContainer" class="player-box">
-            <iframe id="videoFrame" src="{{ embed_url }}" allowfullscreen></iframe>
+            <iframe src="{{ embed_url }}" allowfullscreen></iframe>
         </div>
 
         {% if media_type in ('tv', 'anime') and seasons %}
@@ -105,12 +102,6 @@
     </div>
 
     <script>
-        function switchServer(url, btn) {
-            document.getElementById('videoFrame').src = url;
-            document.querySelectorAll('.srv-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-        }
-
         function togglePlayer() {
             const box = document.getElementById('playerContainer');
             const btn = document.getElementById('togglePlayerBtn');
