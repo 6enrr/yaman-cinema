@@ -216,15 +216,15 @@ def watch_detail(media_type, item_id):
                 selected_episode = 1
 
         servers = [
-            {"name": "سيرفر 1 (VidLink)", "url": f"https://vidlink.pro/tv/{item_id}/{selected_season}/{selected_episode}"},
-            {"name": "سيرفر 2 (EmbedSu)", "url": f"https://embed.su/embed/tv/{item_id}/{selected_season}/{selected_episode}"},
-            {"name": "سيرفر 3 (VidSrc)", "url": f"https://vidsrc.me/embed/tv?tmdb={item_id}&season={selected_season}&episode={selected_episode}"},
+            {"name": "سيرفر 1 (VidSrc - ترجمة عربية)", "url": f"https://vidsrc.me/embed/tv?tmdb={item_id}&season={selected_season}&episode={selected_episode}&ds_lang=ar"},
+            {"name": "سيرفر 2 (EmbedSu - ترجمة عربية)", "url": f"https://embed.su/embed/tv/{item_id}/{selected_season}/{selected_episode}"},
+            {"name": "سيرفر 3 (VidLink)", "url": f"https://vidlink.pro/tv/{item_id}/{selected_season}/{selected_episode}?sub_lang=ar"},
         ]
     else:
         servers = [
-            {"name": "سيرفر 1 (VidLink)", "url": f"https://vidlink.pro/movie/{item_id}"},
-            {"name": "سيرفر 2 (EmbedSu)", "url": f"https://embed.su/embed/movie/{item_id}"},
-            {"name": "سيرفر 3 (VidSrc)", "url": f"https://vidsrc.me/embed/movie?tmdb={item_id}"},
+            {"name": "سيرفر 1 (VidSrc - ترجمة عربية)", "url": f"https://vidsrc.me/embed/movie?tmdb={item_id}&ds_lang=ar"},
+            {"name": "سيرفر 2 (EmbedSu - ترجمة عربية)", "url": f"https://embed.su/embed/movie/{item_id}"},
+            {"name": "سيرفر 3 (VidLink)", "url": f"https://vidlink.pro/movie/{item_id}?sub_lang=ar"},
         ]
 
     return render_template(
