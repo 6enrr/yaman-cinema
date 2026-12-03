@@ -3,22 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <title>يمان سينما | Yaman Cinema</title>
+    <!-- أيقونة المتصفح (Favicon) بالشعار الخاص بك -->
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='Yaman Cinema Neon Popcorn Logo.png') }}">
     <style>
         body { background-color: #0d1117; color: #ffffff; font-family: Tahoma, sans-serif; margin: 0; padding: 20px; }
+        
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #30363d; padding-bottom: 15px; flex-wrap: wrap; gap: 15px; }
+        
         .logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; }
         .logo-img { height: 48px; width: 48px; object-fit: cover; border-radius: 50%; border: 2px solid #58a6ff; }
         .logo-text { font-size: 24px; font-weight: bold; color: #58a6ff; }
+
         .nav-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
         .nav-btn { padding: 8px 20px; border-radius: 6px; text-decoration: none; font-weight: bold; background: #161b22; color: #8b949e; border: 1px solid #30363d; transition: 0.2s; }
         .nav-btn.active { background: #1f6feb; color: white; border-color: #388bfd; }
+
         .search-box { display: flex; gap: 10px; }
         input[type="text"] { padding: 10px; width: 280px; border-radius: 6px; border: 1px solid #30363d; background: #161b22; color: white; }
         button { padding: 10px 20px; border-radius: 6px; border: none; background: #238636; color: white; cursor: pointer; font-weight: bold; }
         button:hover { background: #2ea043; }
-        .player-box { width: 100%; max-width: 950px; margin: 0 auto 40px auto; background: #000; border-radius: 12px; overflow: hidden; box-shadow: 0 0 25px rgba(88, 166, 255, 0.3); border: 1px solid #30363d; aspect-ratio: 16 / 9; }
+        
+        .player-box { 
+            width: 100%; 
+            max-width: 950px; 
+            margin: 0 auto 40px auto; 
+            background: #000; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            box-shadow: 0 0 25px rgba(88, 166, 255, 0.3); 
+            border: 1px solid #30363d; 
+            aspect-ratio: 16 / 9; 
+        }
         iframe { width: 100%; height: 100%; border: none; }
+
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
         .card { background: #161b22; border-radius: 10px; overflow: hidden; transition: transform 0.2s, border-color 0.2s; border: 1px solid #30363d; }
         .card:hover { transform: scale(1.03); border-color: #58a6ff; }
@@ -30,14 +47,15 @@
     </style>
 </head>
 <body>
+
     <div class="header">
         <a href="/" class="logo-container">
             <img src="{{ url_for('static', filename='Yaman Cinema Neon Popcorn Logo.png') }}" alt="Logo" class="logo-img" onerror="this.style.display='none'">
             <span class="logo-text">يمان سينما</span>
         </a>
 
-        <form method="GET" action="{{ '/tv' if media_type == 'tv' else ('/anime' if media_type == 'anime' else '/') }}" class="search-box">
-            <input type="text" name="q" placeholder="{{ 'ابحث في المسلسلات...' if media_type == 'tv' else ('ابحث في الأنمي...' if media_type == 'anime' else 'ابحث في الأفلام...') }}" required>
+        <form method="GET" action="{{ '/tv' if media_type == 'tv' else '/' }}" class="search-box">
+            <input type="text" name="q" placeholder="{{ 'ابحث في المسلسلات...' if media_type == 'tv' else 'ابحث في الأفلام...' }}" required>
             <button type="submit">بحث</button>
         </form>
     </div>
@@ -45,15 +63,14 @@
     <div class="nav-tabs">
         <a href="/" class="nav-btn {{ 'active' if media_type == 'movie' else '' }}">🎬 الأفلام</a>
         <a href="/tv" class="nav-btn {{ 'active' if media_type == 'tv' else '' }}">📺 المسلسلات</a>
-        <a href="/anime" class="nav-btn {{ 'active' if media_type == 'anime' else '' }}">⛩️ الأنمي</a>
     </div>
 
     {% if watch_id %}
     <div class="player-box">
-        {% if media_type in ('tv', 'anime') %}
-            <iframe referrerpolicy="no-referrer" src="https://vidsrc.pm/embed/tv?tmdb={{ watch_id }}" allowfullscreen></iframe>
+        {% if media_type == 'tv' %}
+            <iframe src="https://vidsrc.me/embed/tv?tmdb={{ watch_id }}" allowfullscreen></iframe>
         {% else %}
-            <iframe referrerpolicy="no-referrer" src="https://vidsrc.pm/embed/movie?tmdb={{ watch_id }}" allowfullscreen></iframe>
+            <iframe src="https://vidsrc.me/embed/movie?tmdb={{ watch_id }}" allowfullscreen></iframe>
         {% endif %}
     </div>
     {% endif %}
@@ -73,10 +90,11 @@
             <div class="card-body">
                 <div class="card-title" title="{{ item.title or item.name }}">{{ item.title or item.name }}</div>
                 <p style="color: #8b949e; font-size: 13px;">⭐ {{ item.vote_average }}</p>
-                <a href="/{{ 'tv' if media_type == 'tv' else ('anime' if media_type == 'anime' else '') }}?watch={{ item.id }}" class="watch-btn">▶ مشاهدة الآن</a>
+                <a href="/{{ 'tv' if media_type == 'tv' else '' }}?watch={{ item.id }}" class="watch-btn">▶ مشاهدة الآن</a>
             </div>
         </div>
         {% endfor %}
     </div>
+
 </body>
 </html>
