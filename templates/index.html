@@ -59,21 +59,23 @@
 
     {% if watch_id %}
     <div class="server-switch">
-        <span style="color: #8b949e; font-size: 13px;">المشغل:</span>
+        <span style="color: #8b949e; font-size: 13px;">السيرفرات:</span>
         {% if media_type in ('tv', 'anime') %}
-            <button type="button" class="srv-btn active" onclick="setPlayer(this, 'https://vidlink.pro/tv/{{ watch_id }}/{{ selected_season }}/{{ selected_episode }}?primaryColor=1f6feb&secondaryColor=161b22&iconColor=ffffff&autoplay=false&defaultLanguage=ar')">⚡ VidLink (سريع - ترجمة عربية)</button>
-            <button type="button" class="srv-btn" onclick="setPlayer(this, 'https://vidsrcme.ru/embed/tv?tmdb={{ watch_id }}&season={{ selected_season }}&episode={{ selected_episode }}')">🎬 VidSrc الرسمي (1080p + كل المسلسلات)</button>
+            <button type="button" class="srv-btn active" onclick="setPlayer(this, 'https://bingeapi.st/embed/tv/{{ watch_id }}/{{ selected_season }}/{{ selected_episode }}?color=1f6feb&autoplay=0&sub_lang=ara')">👑 BingeAPI (1080p/4K + ترجمة عربية + بدون إعلانات)</button>
+            <button type="button" class="srv-btn" onclick="setPlayer(this, 'https://vidlink.pro/tv/{{ watch_id }}/{{ selected_season }}/{{ selected_episode }}?primaryColor=1f6feb&secondaryColor=161b22&iconColor=ffffff&autoplay=false&defaultLanguage=ar')">⚡ VidLink</button>
+            <button type="button" class="srv-btn" onclick="setPlayer(this, 'https://vidcore.io/tv/{{ watch_id }}/{{ selected_season }}/{{ selected_episode }}')">🎬 VidCore</button>
         {% else %}
-            <button type="button" class="srv-btn active" onclick="setPlayer(this, 'https://vidlink.pro/movie/{{ watch_id }}?primaryColor=1f6feb&secondaryColor=161b22&iconColor=ffffff&autoplay=false&defaultLanguage=ar')">⚡ VidLink (سريع - ترجمة عربية)</button>
-            <button type="button" class="srv-btn" onclick="setPlayer(this, 'https://vidsrcme.ru/embed/movie?tmdb={{ watch_id }}')">🎬 VidSrc الرسمي (1080p + ترجمات متعددة)</button>
+            <button type="button" class="srv-btn active" onclick="setPlayer(this, 'https://bingeapi.st/embed/movie/{{ watch_id }}?color=1f6feb&autoplay=0&sub_lang=ara')">👑 BingeAPI (1080p/4K + ترجمة عربية + بدون إعلانات)</button>
+            <button type="button" class="srv-btn" onclick="setPlayer(this, 'https://vidlink.pro/movie/{{ watch_id }}?primaryColor=1f6feb&secondaryColor=161b22&iconColor=ffffff&autoplay=false&defaultLanguage=ar')">⚡ VidLink</button>
+            <button type="button" class="srv-btn" onclick="setPlayer(this, 'https://vidcore.io/movie/{{ watch_id }}')">🎬 VidCore</button>
         {% endif %}
     </div>
 
     <div class="player-box">
         {% if media_type in ('tv', 'anime') %}
-            <iframe id="mainPlayer" src="https://vidlink.pro/tv/{{ watch_id }}/{{ selected_season }}/{{ selected_episode }}?primaryColor=1f6feb&secondaryColor=161b22&iconColor=ffffff&autoplay=false&defaultLanguage=ar" allowfullscreen></iframe>
+            <iframe id="mainPlayer" src="https://bingeapi.st/embed/tv/{{ watch_id }}/{{ selected_season }}/{{ selected_episode }}?color=1f6feb&autoplay=0&sub_lang=ara" allowfullscreen></iframe>
         {% else %}
-            <iframe id="mainPlayer" src="https://vidlink.pro/movie/{{ watch_id }}?primaryColor=1f6feb&secondaryColor=161b22&iconColor=ffffff&autoplay=false&defaultLanguage=ar" allowfullscreen></iframe>
+            <iframe id="mainPlayer" src="https://bingeapi.st/embed/movie/{{ watch_id }}?color=1f6feb&autoplay=0&sub_lang=ara" allowfullscreen></iframe>
         {% endif %}
     </div>
 
