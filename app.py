@@ -215,9 +215,9 @@ def watch_detail(media_type, item_id):
             if selected_episode < 1 or selected_episode > episodes_count:
                 selected_episode = 1
 
-        embed_url = f"https://vidlink.pro/tv/{item_id}/{selected_season}/{selected_episode}?sub_lang=ar"
+        embed_url = f"https://vidlink.pro/tv/{item_id}/{selected_season}/{selected_episode}?primaryColor=3b82f6&secondaryColor=1e293b&iconColor=ffffff&autoplay=false&defaultLanguage=ar"
     else:
-        embed_url = f"https://vidlink.pro/movie/{item_id}?sub_lang=ar"
+        embed_url = f"https://vidlink.pro/movie/{item_id}?primaryColor=3b82f6&secondaryColor=1e293b&iconColor=ffffff&autoplay=false&defaultLanguage=ar"
 
     return render_template(
         "watch.html",
