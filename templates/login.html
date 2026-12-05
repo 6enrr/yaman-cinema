@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول | يمان سينما</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='Yaman Cinema Neon Popcorn Logo.png') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: #070b14; background-image: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.18), transparent 60%); color: #f8fafc; font-family: 'Cairo', Tahoma, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .login-card { width: 100%; max-width: 420px; background: rgba(15, 22, 38, 0.88); backdrop-filter: blur(18px); border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 22px; padding: 36px 30px; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65); text-align: center; }
+        .logo { width: 68px; height: 68px; border-radius: 50%; border: 2px solid #3b82f6; box-shadow: 0 0 24px rgba(59, 130, 246, 0.4); margin-bottom: 14px; object-fit: cover; }
+        h1 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+        .sub { color: #94a3b8; font-size: 13.5px; margin-bottom: 24px; }
+        .alert { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-bottom: 18px; }
+        .field { text-align: right; margin-bottom: 16px; }
+        label { display: block; font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
+        input { width: 100%; padding: 12px 14px; border-radius: 11px; border: 1px solid rgba(148, 163, 184, 0.2); background: #070b14; color: #ffffff; font-family: inherit; font-size: 14px; outline: none; }
+        input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+        .btn-submit { width: 100%; padding: 13px; border: none; border-radius: 12px; background: #3b82f6; color: #ffffff; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 6px; box-shadow: 0 8px 24px rgba(59, 130, 246, 0.35); }
+        .btn-submit:hover { background: #2563eb; }
+        .divider { margin: 22px 0 16px; border-top: 1px solid rgba(148, 163, 184, 0.14); padding-top: 16px; font-size: 13px; color: #94a3b8; }
+        .back-link { display: inline-block; margin-top: 12px; color: #60a5fa; text-decoration: none; font-size: 13px; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <img src="{{ url_for('static', filename='Yaman Cinema Neon Popcorn Logo.png') }}" alt="Logo" class="logo" onerror="this.style.display='none'">
+        <h1>تسجيل الدخول VIP</h1>
+        <p class="sub">أدخل بيانات اشتراكك للمشاهدة بجودة 1080p / 4K بدون إعلانات</p>
+        {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+        <form method="POST" action="/login">
+            <input type="hidden" name="next" value="{{ next_url }}">
+            <div class="field"><label>اسم المستخدم</label><input type="text" name="username" placeholder="أدخل اسم المستخدم" required></div>
+            <div class="field"><label>كلمة المرور</label><input type="password" name="password" placeholder="••••••••" required></div>
+            <button type="submit" class="btn-submit">دخول ومشاهدة الآن</button>
+        </form>
+        <div class="divider">ما عندك اشتراك؟ تواصل مع <strong>يمان (Matrix Store)</strong> للحصول على حساب فوري.<br><a href="/" class="back-link">← العودة لتصفح الأفلام والمسلسلات</a></div>
+    </div>
+</body>
+</html>
