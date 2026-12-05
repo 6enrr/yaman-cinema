@@ -1,9 +1,108 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, url_for, session, flash
+from werkzeug.security import generate_password_hash, check_password_hash
+from datetime import datetime, timedelta, timezone
+import psycopg2
+from psycopg2.extras import RealDictCursor
 import requests
+import secrets
+import string
 import os
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "yaman_cinema_fallback_secret_2026")
 API_KEY = os.environ.get("TMDB_API_KEY", "0eacef06dfde019f78049894361ee9fb")
+DATABASE_URL = os.environ.get("DATABASE_URL")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "yaman2026admin")
+
+def get_db():
+    return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
+
+def init_db():
+    if not DATABASE_URL:
+        return
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id SERIAL PRIMARY KEY,
+            client_name VARCHAR(120),
+            username VARCHAR(80) UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            plain_password VARCHAR(120),
+            expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+            max_devices INTEGER NOT NULL DEFAULT 1,
+            is_active BOOLEAN NOT NULL DEFAULT TRUE,
+            created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+        );
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS user_devices (
+            id SERIAL PRIMARY KEY,
+            user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+            device_token VARCHAR(120) NOT NULL,
+            device_info VARCHAR(255),
+            last_seen TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+            UNIQUE(user_id, device_token)
+        );
+    """)
+    conn.commit()
+    cur.close()
+    conn.close()
+
+try:
+    init_db()
+except Exception as e:
+    print("DB Init Warning:", e)
+
+def check_subscription_access():
+    user_id = session.get("user_id")
+    device_token = session.get("device_token")
+    if not user_id or not device_token or not DATABASE_URL:
+        return False, "يرجى تسجيل الدخول بحساب اشتراك فعّال لمشاهدة المحتوى."
+
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM users WHERE id = %s", (user_id,))
+    user = cur.fetchone()
+
+    if not user:
+        cur.close()
+        conn.close()
+        session.clear()
+        return False, "الحساب غير موجود."
+
+    if not user["is_active"]:
+        cur.close()
+        conn.close()
+        session.clear()
+        return False, "تم إيقاف هذا الحساب من قبل الإدارة."
+
+    now = datetime.now(timezone.utc)
+    if user["expires_at"] < now:
+        cur.close()
+        conn.close()
+        session.clear()
+        return False, "انتهت مدة اشتراكك. تواصل معنا لتجديد الاشتراك."
+
+    cur.execute(
+        "SELECT id FROM user_devices WHERE user_id = %s AND device_token = %s",
+        (user_id, device_token)
+    )
+    device = cur.fetchone()
+    if not device:
+        cur.close()
+        conn.close()
+        session.clear()
+        return False, "تم تسجيل الخروج من هذا الجهاز من لوحة التحكم أو لتجاوز حد الأجهزة."
+
+    cur.execute(
+        "UPDATE user_devices SET last_seen = NOW() WHERE id = %s",
+        (device["id"],)
+    )
+    conn.commit()
+    cur.close()
+    conn.close()
+    return True, user
 
 def get_tv_seasons(tv_id, selected_season):
     seasons = []
@@ -22,12 +121,192 @@ def get_tv_seasons(tv_id, selected_season):
 def pick_featured(items):
     return next((i for i in items if i.get("backdrop_path") and i.get("overview")), items[0] if items else None)
 
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    next_url = request.args.get("next") or request.form.get("next") or "/"
+    error = None
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "").strip()
+
+        if not DATABASE_URL:
+            error = "قاعدة البيانات غير مربوطة بعد."
+        else:
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("SELECT * FROM users WHERE LOWER(username) = LOWER(%s)", (username,))
+            user = cur.fetchone()
+
+            if not user or not check_password_hash(user["password_hash"], password):
+                error = "اسم المستخدم أو كلمة المرور غير صحيحة."
+            elif not user["is_active"]:
+                error = "تم تجميد هذا الاشتراك. تواصل مع الدعم."
+            elif user["expires_at"] < datetime.now(timezone.utc):
+                error = "انتهت صلاحية اشتراكك. يرجى تجديد الاشتراك."
+            else:
+                cur.execute(
+                    "SELECT * FROM user_devices WHERE user_id = %s ORDER BY last_seen ASC",
+                    (user["id"],)
+                )
+                devices = cur.fetchall()
+
+                if len(devices) >= user["max_devices"]:
+                    error = f"وصل هذا الحساب للحد الأقصى ({user['max_devices']} جهاز). تواصل مع الإدارة لتصفير الأجهزة."
+                else:
+                    token = secrets.token_hex(24)
+                    ua = request.headers.get("User-Agent", "Unknown")[:180]
+                    cur.execute(
+                        "INSERT INTO user_devices (user_id, device_token, device_info) VALUES (%s, %s, %s)",
+                        (user["id"], token, ua)
+                    )
+                    conn.commit()
+                    session["user_id"] = user["id"]
+                    session["username"] = user["username"]
+                    session["device_token"] = token
+                    cur.close()
+                    conn.close()
+                    return redirect(next_url)
+
+            cur.close()
+            conn.close()
+
+    return render_template("login.html", error=error, next_url=next_url)
+
+@app.route("/logout")
+def logout():
+    user_id = session.get("user_id")
+    token = session.get("device_token")
+    if user_id and token and DATABASE_URL:
+        try:
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("DELETE FROM user_devices WHERE user_id = %s AND device_token = %s", (user_id, token))
+            conn.commit()
+            cur.close()
+            conn.close()
+        except Exception:
+            pass
+    session.clear()
+    return redirect("/")
+
+@app.route("/admin", methods=["GET", "POST"])
+def admin_panel():
+    if not session.get("is_admin"):
+        error = None
+        if request.method == "POST":
+            pwd = request.form.get("admin_password", "")
+            if secrets.compare_digest(pwd, ADMIN_PASSWORD):
+                session["is_admin"] = True
+                return redirect("/admin")
+            else:
+                error = "كلمة مرور الأدمن غير صحيحة."
+        return render_template("admin.html", authenticated=False, error=error)
+
+    msg = None
+    if request.method == "POST":
+        action = request.form.get("action")
+        conn = get_db()
+        cur = conn.cursor()
+
+        if action == "create":
+            client_name = request.form.get("client_name", "").strip() or "مشترك VIP"
+            username = request.form.get("username", "").strip()
+            if not username:
+                username = "vip_" + "".join(secrets.choice(string.digits) for _ in range(5))
+            raw_pwd = request.form.get("password", "").strip()
+            if not raw_pwd:
+                raw_pwd = "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(8))
+            days = int(request.form.get("days", 30))
+            max_devices = int(request.form.get("max_devices", 1))
+            expires_at = datetime.now(timezone.utc) + timedelta(days=days)
+
+            try:
+                cur.execute("""
+                    INSERT INTO users (client_name, username, password_hash, plain_password, expires_at, max_devices)
+                    VALUES (%s, %s, %s, %s, %s, %s)
+                """, (client_name, username, generate_password_hash(raw_pwd), raw_pwd, expires_at, max_devices))
+                conn.commit()
+                msg = f"تم إنشاء الحساب بنجاح! اليوزر: {username} | الباسوورد: {raw_pwd}"
+            except Exception as e:
+                conn.rollback()
+                msg = f"خطأ (ربما اسم المستخدم مستخدم مسبقاً): {e}"
+
+        elif action == "extend":
+            uid = int(request.form.get("user_id"))
+            add_days = int(request.form.get("days", 30))
+            cur.execute("SELECT expires_at FROM users WHERE id = %s", (uid,))
+            row = cur.fetchone()
+            if row:
+                base = max(row["expires_at"], datetime.now(timezone.utc))
+                new_exp = base + timedelta(days=add_days)
+                cur.execute("UPDATE users SET expires_at = %s, is_active = TRUE WHERE id = %s", (new_exp, uid))
+                conn.commit()
+                msg = f"تم تمديد الاشتراك +{add_days} يوم."
+
+        elif action == "toggle":
+            uid = int(request.form.get("user_id"))
+            cur.execute("UPDATE users SET is_active = NOT is_active WHERE id = %s", (uid,))
+            conn.commit()
+            msg = "تم تحديث حالة الحساب."
+
+        elif action == "reset_devices":
+            uid = int(request.form.get("user_id"))
+            cur.execute("DELETE FROM user_devices WHERE user_id = %s", (uid,))
+            conn.commit()
+            msg = "تم تصفير الأجهزة المربوطة بهذا الحساب."
+
+        elif action == "update_devices":
+            uid = int(request.form.get("user_id"))
+            new_max = max(1, int(request.form.get("max_devices", 1)))
+            cur.execute("UPDATE users SET max_devices = %s WHERE id = %s", (new_max, uid))
+            conn.commit()
+            msg = f"تم تعديل الحد الأقصى للأجهزة إلى {new_max}."
+
+        elif action == "delete":
+            uid = int(request.form.get("user_id"))
+            cur.execute("DELETE FROM users WHERE id = %s", (uid,))
+            conn.commit()
+            msg = "تم حذف الحساب نهائياً."
+
+        cur.close()
+        conn.close()
+
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT u.*,
+               (SELECT COUNT(*) FROM user_devices d WHERE d.user_id = u.id) AS active_devices
+        FROM users u
+        ORDER BY u.created_at DESC
+    """)
+    users = cur.fetchall()
+    cur.close()
+    conn.close()
+
+    now = datetime.now(timezone.utc)
+    for u in users:
+        delta = u["expires_at"] - now
+        u["days_left"] = max(0, delta.days) if delta.total_seconds() > 0 else -1
+
+    return render_template("admin.html", authenticated=True, users=users, msg=msg)
+
+@app.route("/admin/logout")
+def admin_logout():
+    session.pop("is_admin", None)
+    return redirect("/")
+
 @app.route("/", methods=["GET"])
 def movies_home():
     query = request.args.get("q")
     watch_id = request.args.get("watch")
-    movies = []
 
+    if watch_id:
+        ok, info = check_subscription_access()
+        if not ok:
+            return redirect(url_for("login", next=request.full_path))
+
+    movies = []
     if query:
         url = f"https://api.themoviedb.org/3/search/movie?api_key={API_KEY}&query={query}&language=ar"
         title_header = f"نتائج البحث عن الأفلام: {query}"
@@ -44,7 +323,8 @@ def movies_home():
         featured=pick_featured(movies),
         title_header=title_header,
         watch_id=watch_id,
-        media_type="movie"
+        media_type="movie",
+        current_user=session.get("username")
     )
 
 @app.route("/tv", methods=["GET"])
@@ -53,8 +333,13 @@ def tv_home():
     watch_id = request.args.get("watch")
     season = request.args.get("s", default=1, type=int)
     episode = request.args.get("e", default=1, type=int)
-    shows = []
 
+    if watch_id:
+        ok, info = check_subscription_access()
+        if not ok:
+            return redirect(url_for("login", next=request.full_path))
+
+    shows = []
     if query:
         url = f"https://api.themoviedb.org/3/search/tv?api_key={API_KEY}&query={query}&language=ar"
         title_header = f"نتائج البحث عن المسلسلات: {query}"
@@ -76,7 +361,8 @@ def tv_home():
         seasons=seasons,
         selected_season=season,
         selected_episode=episode,
-        episodes_count=episodes_count
+        episodes_count=episodes_count,
+        current_user=session.get("username")
     )
 
 @app.route("/anime", methods=["GET"])
@@ -85,8 +371,13 @@ def anime_home():
     watch_id = request.args.get("watch")
     season = request.args.get("s", default=1, type=int)
     episode = request.args.get("e", default=1, type=int)
-    animes = []
 
+    if watch_id:
+        ok, info = check_subscription_access()
+        if not ok:
+            return redirect(url_for("login", next=request.full_path))
+
+    animes = []
     if query:
         url = f"https://api.themoviedb.org/3/search/tv?api_key={API_KEY}&query={query}&language=ar"
         title_header = f"نتائج البحث عن الأنمي: {query}"
@@ -109,7 +400,8 @@ def anime_home():
         seasons=seasons,
         selected_season=season,
         selected_episode=episode,
-        episodes_count=episodes_count
+        episodes_count=episodes_count,
+        current_user=session.get("username")
     )
 
 if __name__ == "__main__":

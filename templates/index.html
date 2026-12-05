@@ -660,6 +660,11 @@
                     <span>بحث</span>
                 </button>
             </form>
+{% if current_user %}
+                <a href="/logout" class="nav-link" style="color:#fca5a5;">خروج ({{ current_user }})</a>
+            {% else %}
+                <a href="/login" class="nav-link" style="color:#60a5fa;">دخول VIP</a>
+            {% endif %}
         </div>
     </header>
 
