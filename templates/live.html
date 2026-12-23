@@ -1,89 +1,294 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>البث المباشر للمباريات | يمان سينما</title>
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon-circle.png') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            background-color: #070b14;
-            background-image: radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.12), transparent 55%);
-            color: #f8fafc;
-            font-family: 'Cairo', Tahoma, sans-serif;
-            min-height: 100vh;
-            padding: 28px 18px;
-        }
-        .container { max-width: 1050px; margin: 0 auto; }
-        .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
-        .title-wrap { display: flex; align-items: center; gap: 12px; }
-        .live-dot { width: 12px; height: 12px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 12px #ef4444; animation: pulse 1.4s infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.25); } }
-        h1 { font-size: 24px; font-weight: 800; }
-        .back-btn { color: #cbd5e1; text-decoration: none; background: rgba(15, 22, 38, 0.9); border: 1px solid rgba(148, 163, 184, 0.2); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; }
-        .back-btn:hover { border-color: #3b82f6; color: #60a5fa; }
-        .matches-grid { display: flex; flex-direction: column; gap: 24px; }
-        .match-card { background: rgba(15, 22, 38, 0.9); border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 18px; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); }
-        .match-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); flex-wrap: wrap; gap: 10px; }
-        .match-title { font-size: 17px; font-weight: 800; color: #f8fafc; }
-        .match-meta { display: flex; align-items: center; gap: 10px; }
-        .badge-live { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; padding: 3px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 800; }
-        .match-time { color: #94a3b8; font-size: 13px; font-weight: 700; }
-        .player-wrap { position: relative; width: 100%; padding-top: 56.25%; background: #000; }
-        .player-wrap iframe, .player-wrap video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
-        .empty { text-align: center; padding: 60px 20px; background: rgba(15, 22, 38, 0.7); border: 1px dashed rgba(148, 163, 184, 0.25); border-radius: 18px; color: #94a3b8; font-size: 15px; font-weight: 700; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>يمان سبورت | البث المباشر</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body {
+      background: #070d19;
+      color: #f1f5f9;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+    .topbar {
+      background: #0b1426;
+      border-bottom: 1px solid #1e293b;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .brand .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 12px #ef4444;
+      display: inline-block;
+    }
+    .back-btn {
+      background: #13223d;
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid #263b5e;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+    .back-btn:hover { background: #1d4ed8; color: #fff; border-color: #3b82f6; }
+    .container { max-width: 1000px; margin: 28px auto; padding: 0 16px; }
+    .banner {
+      background: linear-gradient(90deg, #0f1c36, #162a4f);
+      border: 1px solid #1e3a8a;
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 22px;
+      font-size: 14px;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn {
+      background: #111c32;
+      color: #cbd5e1;
+      border: 1px solid #1e293b;
+      padding: 9px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+    .tab-btn.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
+    .player-card {
+      background: #0d172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 28px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      display: none;
+    }
+    .player-card.active { display: block; }
+    .server-tabs {
+      display: flex;
+      background: #091120;
+      border-bottom: 1px solid #1e293b;
+    }
+    .server-btn {
+      flex: 1;
+      padding: 12px;
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      border-left: 1px solid #1e293b;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .server-btn:last-child { border-left: none; }
+    .server-btn.active, .server-btn:hover { background: #1d4ed8; color: #fff; }
+    .player-header {
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #111e36;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .player-wrap { position: relative; width: 100%; background: #000; aspect-ratio: 16 / 9; }
+    .player-wrap iframe, .player-wrap video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .matches-list { display: flex; flex-direction: column; gap: 12px; }
+    .match-card {
+      background: #0d172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .match-card:hover {
+      border-color: #3b82f6;
+      background: #111e38;
+      transform: translateY(-2px);
+    }
+    .match-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: center;
+    }
+    .team-name { flex: 1; font-size: 17px; font-weight: 700; color: #f8fafc; }
+    .match-center {
+      min-width: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-badge {
+      background: #b91c1c;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .match-meta {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      background: #0d172a;
+      border: 1px dashed #334155;
+      border-radius: 14px;
+      color: #94a3b8;
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <div class="topbar">
-            <div class="title-wrap">
-                <span class="live-dot"></span>
-                <h1>البث المباشر للمباريات والقنوات</h1>
-            </div>
-            <a href="/" class="back-btn">← العودة للأفلام والمسلسلات</a>
-        </div>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>يمان سبورت</span>
+    </div>
+    <a href="/" class="back-btn">← العودة للأفلام والمسلسلات</a>
+  </header>
 
-        {% if matches %}
-            <div class="matches-grid">
-                {% for m in matches %}
-                <div class="match-card">
-                    <div class="match-header">
-                        <div class="match-title">{{ m[1] }}</div>
-                        <div class="match-meta">
-                            {% if m[2] %}<span class="match-time">{{ m[2] }}</span>{% endif %}
-                            <span class="badge-live">LIVE 🔴</span>
-                        </div>
-                    </div>
-                    <div class="player-wrap">
-                        {% if '.m3u8' in m[3] %}
-                            <video id="video-{{ m[0] }}" controls autoplay playsinline data-src="{{ m[3] }}"></video>
-                        {% else %}
-                            <iframe src="{{ m[3] }}" allowfullscreen allow="autoplay; encrypted-media"></iframe>
-                        {% endif %}
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <div class="empty">لا توجد مباريات أو قنوات منقولة مباشرة حالياً — تابعنا وقت القمم!</div>
-        {% endif %}
+  <main class="container">
+    <div class="banner">
+      <span>يمان سبورت بث مباشر | جدول المباريات اليوم بأعلى جودة وبدون تقطيع</span>
+      <span>بتوقيت عمّان</span>
     </div>
 
-    <script>
-        document.querySelectorAll('video[data-src]').forEach(video => {
-            const src = video.getAttribute('data-src');
-            if (Hls.isSupported()) {
-                const hls = new Hls();
-                hls.loadSource(src);
-                hls.attachMedia(video);
-            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-                video.src = src;
-            }
-        });
-    </script>
+    <div class="tabs">
+      <button class="tab-btn active" type="button">مباريات اليوم</button>
+      <button class="tab-btn" type="button" onclick="location.reload()">تحديث القائمة</button>
+    </div>
+
+    <!-- المشغل التفاعلي -->
+    <section id="playerCard" class="player-card">
+      <div class="player-header">
+        <span id="playerTitle">اختر مباراة للمشاهدة</span>
+        <span class="status-badge">مباشر الآن</span>
+      </div>
+      <div class="server-tabs">
+        <button class="server-btn active" type="button" onclick="setServer(0, this)">البث الرئيسي</button>
+        <button class="server-btn" type="button" onclick="setServer(1, this)">بث 2</button>
+        <button class="server-btn" type="button" onclick="setServer(2, this)">بث 3</button>
+      </div>
+      <div id="playerWrap" class="player-wrap"></div>
+    </section>
+
+    <!-- قائمة المباريات -->
+    <section class="matches-list">
+      {% if matches %}
+        {% for m in matches %}
+          <article class="match-card"
+            onclick='openMatch({{ m[1]|tojson }}, {{ m[3]|tojson }})'>
+            <div class="match-top">
+              <div class="team-name">{{ m[1] }}</div>
+              <div class="match-center">
+                <span class="status-badge">{{ m[2] or "جارية الآن" }}</span>
+              </div>
+              <div class="team-name" style="color:#60a5fa;font-size:14px;">اضغط للمشاهدة ◀</div>
+            </div>
+            <div class="match-meta">
+              <span>📺 البث متاح عبر يمان سبورت</span>
+              <span>اضغط لفتح المشغل</span>
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          لا توجد مباريات مضافة حالياً. أضف مباريات من لوحة التحكم <strong>/admin</strong>.
+        </div>
+      {% endif %}
+    </section>
+  </main>
+
+  <script>
+    let currentUrls = [];
+
+    function openMatch(title, urlString) {
+      currentUrls = (urlString || "").split("|").map(u => u.trim()).filter(Boolean);
+      if (!currentUrls.length) return;
+      document.getElementById("playerTitle").textContent = title;
+      document.getElementById("playerCard").classList.add("active");
+      const btns = document.querySelectorAll(".server-btn");
+      btns.forEach((b, i) => {
+        b.style.display = currentUrls[i] ? "block" : (i === 0 ? "block" : "none");
+        b.classList.toggle("active", i === 0);
+      });
+      loadStream(currentUrls[0]);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setServer(idx, el) {
+      if (!currentUrls[idx]) return;
+      document.querySelectorAll(".server-btn").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+      loadStream(currentUrls[idx]);
+    }
+
+    function loadStream(rawUrl) {
+      const wrap = document.getElementById("playerWrap");
+      wrap.innerHTML = "";
+      if (rawUrl.toLowerCase().includes(".m3u8")) {
+        const video = document.createElement("video");
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        wrap.appendChild(video);
+        if (window.Hls && Hls.isSupported()) {
+          const hls = new Hls();
+          hls.loadSource(rawUrl);
+          hls.attachMedia(video);
+        } else {
+          video.src = rawUrl;
+        }
+      } else {
+        const iframe = document.createElement("iframe");
+        iframe.src = rawUrl;
+        iframe.allowFullscreen = true;
+        iframe.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
+        wrap.appendChild(iframe);
+      }
+    }
+  </script>
 </body>
 </html>
