@@ -546,6 +546,24 @@ def api_sports():
         return jsonify({"ok": False, "matches": [], "channels": [], "error": str(e)}), 200
 
 
+
+# === LIVE FEATURE TOGGLE ===
+import os as _live_os
+LIVE_ENABLED = _live_os.environ.get("LIVE_ENABLED", "0") == "1"
+
+@app.context_processor
+def _inject_live_enabled():
+    return {"live_enabled": LIVE_ENABLED}
+
+@app.before_request
+def _guard_live_routes():
+    if not LIVE_ENABLED:
+        if request.path in ("/live", "/live/"):
+            return redirect("/")
+        if request.path == "/api/sports":
+            from flask import jsonify
+            return jsonify({"ok": False, "disabled": True, "matches": [], "channels": []}), 404
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
