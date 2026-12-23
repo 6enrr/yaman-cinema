@@ -213,7 +213,9 @@ def admin_panel():
                 return redirect("/admin")
             else:
                 error = "كلمة مرور الأدمن غير صحيحة."
-        return render_template("admin.html", authenticated=False, error=error)
+        cur.execute("SELECT id, title, match_time, embed_url FROM live_matches ORDER BY id DESC")
+    matches = cur.fetchall()
+    return render_template("admin.html", matches=matches, authenticated=False, error=error)
 
     msg = None
     if request.method == "POST":
@@ -301,7 +303,9 @@ def admin_panel():
         delta = u["expires_at"] - now
         u["days_left"] = max(0, delta.days) if delta.total_seconds() > 0 else -1
 
-    return render_template("admin.html", authenticated=True, users=users, msg=msg)
+    cur.execute("SELECT id, title, match_time, embed_url FROM live_matches ORDER BY id DESC")
+    matches = cur.fetchall()
+    return render_template("admin.html", matches=matches, authenticated=True, users=users, msg=msg)
 
 @app.route("/admin/logout")
 def admin_logout():
