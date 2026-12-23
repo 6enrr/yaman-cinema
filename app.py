@@ -443,7 +443,7 @@ def ensure_live_table():
 
 @app.route("/live")
 def live_page():
-    if "user" not in session:
+    if not any(k in session for k in ("user", "user_id", "username", "is_admin")):
         return redirect(url_for("login", next="/live"))
     ensure_live_table()
     conn = get_db()
