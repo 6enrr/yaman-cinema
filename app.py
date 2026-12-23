@@ -118,6 +118,18 @@ def get_tv_seasons(tv_id, selected_season):
         pass
     return seasons, episodes_count
 
+
+BLOCKED_TITLE_KEYWORDS = ["recep", "ivedik", "İvedik"]
+
+def filter_movies(items):
+    return [
+        m for m in items
+        if not any(
+            k.lower() in (m.get("title", "") + " " + m.get("original_title", "")).lower()
+            for k in BLOCKED_TITLE_KEYWORDS
+        )
+    ]
+
 def pick_featured(items):
     return next((i for i in items if i.get("backdrop_path") and i.get("overview")), items[0] if items else None)
 
@@ -310,12 +322,13 @@ def movies_home():
     if query:
         url = f"https://api.themoviedb.org/3/search/movie?api_key={API_KEY}&query={query}&language=ar"
         title_header = f"نتائج البحث عن الأفلام: {query}"
-        movies = requests.get(url).json().get("results", [])
+        movies = filter_movies(requests.get(url).json().get("results", []))
     else:
         title_header = "أحدث وأشهر الأفلام"
         for page in range(1, 4):
             url = f"https://api.themoviedb.org/3/movie/popular?api_key={API_KEY}&language=ar&page={page}"
             movies.extend(requests.get(url).json().get("results", []))
+    movies = filter_movies(movies)
 
     return render_template(
         "index.html",
