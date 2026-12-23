@@ -301,8 +301,13 @@ def admin_panel():
         delta = u["expires_at"] - now
         u["days_left"] = max(0, delta.days) if delta.total_seconds() > 0 else -1
 
+    ensure_live_table()
+    conn = get_db()
+    cur = conn.cursor()
     cur.execute("SELECT id, title, match_time, embed_url FROM live_matches ORDER BY id DESC")
     matches = cur.fetchall()
+    cur.close()
+    conn.close()
     return render_template("admin.html", matches=matches, authenticated=True, users=users, msg=msg)
 
 @app.route("/admin/logout")
