@@ -441,19 +441,6 @@ def ensure_live_table():
     cur.close()
     conn.close()
 
-@app.route("/live")
-def live_page():
-    if not any(k in session for k in ("user", "user_id", "username", "is_admin")):
-        return redirect(url_for("login", next="/live"))
-    ensure_live_table()
-    conn = get_db()
-    cur = conn.cursor()
-    cur.execute("SELECT id, title, match_time, embed_url FROM live_matches ORDER BY id DESC")
-    matches = cur.fetchall()
-    cur.close()
-    conn.close()
-    return render_template("live.html", matches=matches)
-
 @app.route("/admin/add_match", methods=["POST"])
 def admin_add_match():
     if not session.get("is_admin"):
@@ -483,6 +470,80 @@ def admin_delete_match(match_id):
     cur.close()
     conn.close()
     return redirect(url_for("admin_panel"))
+
+
+
+# === YAMAN SPORT ROUTES ===
+import sports_service as _sports_service
+
+def _yaman_live_allowed():
+    return any(session.get(k) for k in ['account', 'client_id', 'device_token', 'is_admin', 'logged_in', 'uid', 'user', 'user_id', 'username', 'vip_user'])
+
+def _yaman_load_db_streams():
+    rows = []
+    conn = None
+    cur = None
+    try:
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS live_matches (
+                id SERIAL PRIMARY KEY,
+                title TEXT NOT NULL,
+                match_time TEXT,
+                embed_url TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        conn.commit()
+        cur.execute("SELECT id, title, match_time, embed_url FROM live_matches ORDER BY id DESC")
+        for r in (cur.fetchall() or []):
+            if isinstance(r, dict):
+                rows.append({
+                    "id": r.get("id"),
+                    "title": r.get("title") or "",
+                    "match_time": r.get("match_time") or "",
+                    "embed_url": r.get("embed_url") or "",
+                })
+            else:
+                rows.append({
+                    "id": r[0],
+                    "title": r[1] or "",
+                    "match_time": r[2] or "",
+                    "embed_url": r[3] or "",
+                })
+    except Exception as e:
+        print("Yaman Sport DB load error:", e)
+    finally:
+        try:
+            if cur: cur.close()
+        except Exception:
+            pass
+        try:
+            if conn: conn.close()
+        except Exception:
+            pass
+    return rows
+
+@app.route("/live")
+def live_page():
+    if not _yaman_live_allowed():
+        return redirect("/login")
+    return render_template("live.html", is_admin=bool(session.get("is_admin")))
+
+@app.route("/api/sports")
+def api_sports():
+    from flask import jsonify
+    if not _yaman_live_allowed():
+        return jsonify({"ok": False, "error": "unauthorized"}), 401
+    day = request.args.get("day", "today")
+    try:
+        db_rows = _yaman_load_db_streams()
+        payload = _sports_service.get_sports_payload(day, db_rows)
+        return jsonify(payload)
+    except Exception as e:
+        print("Yaman Sport API error:", e)
+        return jsonify({"ok": False, "matches": [], "channels": [], "error": str(e)}), 200
 
 
 if __name__ == "__main__":
