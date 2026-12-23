@@ -421,6 +421,67 @@ def anime_home():
         current_user=session.get("username")
     )
 
+
+def ensure_live_table():
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS live_matches (
+            id SERIAL PRIMARY KEY,
+            title TEXT NOT NULL,
+            match_time TEXT,
+            embed_url TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    conn.commit()
+    cur.close()
+    conn.close()
+
+@app.route("/live")
+def live_page():
+    if "user" not in session:
+        return redirect(url_for("login", next="/live"))
+    ensure_live_table()
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT id, title, match_time, embed_url FROM live_matches ORDER BY id DESC")
+    matches = cur.fetchall()
+    cur.close()
+    conn.close()
+    return render_template("live.html", matches=matches)
+
+@app.route("/admin/add_match", methods=["POST"])
+def admin_add_match():
+    if not session.get("is_admin"):
+        return redirect(url_for("login"))
+    ensure_live_table()
+    title = request.form.get("title", "").strip()
+    match_time = request.form.get("match_time", "").strip()
+    embed_url = request.form.get("embed_url", "").strip()
+    if title and embed_url:
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute("INSERT INTO live_matches (title, match_time, embed_url) VALUES (%s, %s, %s)", (title, match_time, embed_url))
+        conn.commit()
+        cur.close()
+        conn.close()
+    return redirect(url_for("admin_panel"))
+
+@app.route("/admin/delete_match/<int:match_id>", methods=["POST"])
+def admin_delete_match(match_id):
+    if not session.get("is_admin"):
+        return redirect(url_for("login"))
+    ensure_live_table()
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM live_matches WHERE id = %s", (match_id,))
+    conn.commit()
+    cur.close()
+    conn.close()
+    return redirect(url_for("admin_panel"))
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
