@@ -95,5 +95,33 @@
         </div>
     </div>
     {% endif %}
+
+<div style="margin-top:32px; background:rgba(15,22,38,0.9); border:1px solid rgba(148,163,184,0.16); border-radius:16px; padding:22px;">
+    <h2 style="margin-bottom:16px; font-size:18px; color:#f8fafc;">🔴 إدارة البث المباشر والمباريات</h2>
+    <form method="POST" action="/admin/add_match" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+        <input type="text" name="title" placeholder="اسم المباراة أو القناة (مثال: ريال مدريد vs برشلونة)" required style="flex:2; min-width:200px; padding:10px 14px; border-radius:10px; border:1px solid rgba(148,163,184,0.25); background:#070b14; color:#fff;">
+        <input type="text" name="match_time" placeholder="التوقيت (مثال: 10:00 مساءً)" style="flex:1; min-width:140px; padding:10px 14px; border-radius:10px; border:1px solid rgba(148,163,184,0.25); background:#070b14; color:#fff;">
+        <input type="text" name="embed_url" placeholder="رابط البث (iframe أو m3u8)" required style="flex:2; min-width:220px; padding:10px 14px; border-radius:10px; border:1px solid rgba(148,163,184,0.25); background:#070b14; color:#fff;">
+        <button type="submit" style="padding:10px 20px; border-radius:10px; border:none; background:#ef4444; color:#fff; font-weight:700; cursor:pointer;">+ إضافة بث</button>
+    </form>
+    {% if matches %}
+        <div style="display:flex; flex-direction:column; gap:10px;">
+        {% for m in matches %}
+            <div style="display:flex; align-items:center; justify-content:space-between; background:#070b14; padding:12px 16px; border-radius:10px; border:1px solid rgba(148,163,184,0.12); flex-wrap:wrap; gap:8px;">
+                <div>
+                    <strong style="color:#f8fafc;">{{ m[1] }}</strong>
+                    {% if m[2] %}<span style="color:#94a3b8; font-size:13px; margin-right:8px;">({{ m[2] }})</span>{% endif %}
+                </div>
+                <form method="POST" action="/admin/delete_match/{{ m[0] }}" style="margin:0;">
+                    <button type="submit" style="background:rgba(239,68,68,0.2); border:1px solid rgba(239,68,68,0.5); color:#fca5a5; padding:6px 12px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:700;">حذف</button>
+                </form>
+            </div>
+        {% endfor %}
+        </div>
+    {% else %}
+        <p style="color:#94a3b8; font-size:13px;">لا توجد مباريات مضافة حالياً.</p>
+    {% endif %}
+</div>
+
 </body>
 </html>
