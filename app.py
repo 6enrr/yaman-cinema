@@ -213,7 +213,8 @@ def admin_panel():
                 return redirect("/admin")
             else:
                 error = "كلمة مرور الأدمن غير صحيحة."
-        cur.execute("SELECT id, title, match_time, embed_url FROM live_matches ORDER BY id DESC")
+        ensure_live_table()
+    cur.execute("SELECT id, title, match_time, embed_url FROM live_matches ORDER BY id DESC")
     matches = cur.fetchall()
     return render_template("admin.html", matches=matches, authenticated=False, error=error)
 
