@@ -93,11 +93,11 @@ def _parse_event_time(raw_dt):
 
 def _fetch_league(slug_info, date_str):
     slug, ar_name, cat, badge, priority = slug_info
-    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={date_str}"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; YamanSport/1.0)"})
+    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={date_str}" + ("&limit=500" if slug == "all" else "")
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "curl/8.5.0"})
     out = []
     try:
-        with urllib.request.urlopen(req, timeout=5) as resp:
+        with urllib.request.urlopen(req, timeout=10) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         fallback_league_name = ar_name
         if slug == "all":
@@ -166,7 +166,8 @@ def _fetch_league(slug_info, date_str):
                     for k in ("al nassr", "al-nassr", "inter miami", "real madrid", "barcelona", "liverpool", "manchester city", "paris saint")
                 ),
             })
-    except Exception:
+    except Exception as e:
+        print(f"ESPN fetch error [{slug}]: {e}")
         return []
     return out
 
@@ -197,7 +198,8 @@ def fetch_espn_matches(day="today"):
         x["priority"],
         x["iso_local"],
     ))
-    _CACHE[cache_key] = {"ts": now, "data": matches}
+    if matches:
+        _CACHE[cache_key] = {"ts": now, "data": matches}
     return matches, target.strftime("%Y-%m-%d")
 
 def _title_matches_fixture(db_title, fixture):
