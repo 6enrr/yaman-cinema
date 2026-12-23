@@ -219,11 +219,11 @@
       {% if matches %}
         {% for m in matches %}
           <article class="match-card"
-            onclick='openMatch({{ m[1]|tojson }}, {{ m[3]|tojson }})'>
+            onclick='openMatch({{ m.title|tojson }}, {{ m.embed_url|tojson }})'>
             <div class="match-top">
-              <div class="team-name">{{ m[1] }}</div>
+              <div class="team-name">{{ m.title }}</div>
               <div class="match-center">
-                <span class="status-badge">{{ m[2] or "جارية الآن" }}</span>
+                <span class="status-badge">{{ m.match_time or "جارية الآن" }}</span>
               </div>
               <div class="team-name" style="color:#60a5fa;font-size:14px;">اضغط للمشاهدة ◀</div>
             </div>
