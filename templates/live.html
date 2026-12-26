@@ -282,16 +282,15 @@
 .rxi-player-overlay {
   position: absolute;
   overflow: hidden;
-  container-type: size;
-  z-index: 10;
+  z-index: 15;
   isolation: isolate;
   pointer-events: auto;
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
-  background: transparent;
+  background: radial-gradient(circle at 50% 48%, #07153a 0%, #020617 68%, #000105 100%);
   opacity: 1;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.38s ease;
 }
 .rxi-player-overlay.rxi-p-fixed {
   position: fixed;
@@ -301,30 +300,10 @@
   opacity: 0 !important;
   pointer-events: none !important;
 }
-.rxi-player-overlay.rxi-p-waiting {
-  background: radial-gradient(circle at 50% 48%, #081845 0%, #020617 72%, #000208 100%);
-  cursor: default;
-}
-.rxi-player-overlay .rxi-p-scaler {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform-origin: center center;
-  overflow: hidden;
-  pointer-events: none;
-}
-.rxi-player-overlay.rxi-p-waiting .rxi-p-scaler {
+.rxi-player-overlay:not(.rxi-p-waiting) .rxi-p-gate {
   display: none !important;
 }
-.rxi-player-overlay .rxi-p-inner {
-  position: relative !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  overflow: hidden !important;
-  container-type: size !important;
-}
-.rxi-player-overlay:not(.rxi-p-waiting) .rxi-p-gate {
+.rxi-player-overlay.rxi-p-waiting .rxp-scene {
   display: none !important;
 }
 .rxi-player-overlay .rxi-p-gate {
@@ -334,258 +313,150 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(10px, 4cqh, 22px);
+  gap: clamp(10px, 4%, 22px);
   direction: rtl;
   padding: 12px;
   text-align: center;
 }
 .rxi-player-overlay .rxi-p-brand {
   font-family: inherit;
-  font-size: clamp(18px, 6.5cqh, 42px);
+  font-size: clamp(22px, 5.5vh, 42px);
   font-weight: 800;
   letter-spacing: 0.8px;
   color: #f8fafc;
-  text-shadow: 0 0 24px rgba(59, 130, 246, 0.55);
+  text-shadow: 0 0 24px rgba(59, 130, 246, 0.58);
   line-height: 1.1;
 }
 .rxi-player-overlay .rxi-p-btn {
   appearance: none;
-  border: 1px solid rgba(96, 165, 250, 0.78);
+  border: 1px solid rgba(96, 165, 250, 0.80);
   background: rgba(37, 99, 235, 0.28);
   color: #e0f2fe;
   font-family: inherit;
-  font-size: clamp(12px, 3.4cqh, 16px);
+  font-size: clamp(13px, 2.4vh, 16px);
   font-weight: 700;
-  padding: clamp(8px, 2.3cqh, 13px) clamp(18px, 5cqh, 34px);
+  padding: 11px 30px;
   border-radius: 999px;
   cursor: pointer;
   backdrop-filter: blur(8px);
-  box-shadow: 0 0 22px rgba(37, 99, 235, 0.44);
+  box-shadow: 0 0 22px rgba(37, 99, 235, 0.45);
   transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 .rxi-player-overlay .rxi-p-btn:hover {
   background: rgba(37, 99, 235, 0.52);
-  box-shadow: 0 0 32px rgba(96, 165, 250, 0.72);
+  box-shadow: 0 0 34px rgba(96, 165, 250, 0.78);
   transform: scale(1.05);
 }
-.rxi-player-overlay .rxi-p-inner .relict-logo-wrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  filter: none !important;
-  mix-blend-mode: normal !important;
-  animation: none !important;
-  padding: 0 !important;
-  cursor: pointer;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.rxi-player-overlay .rxi-p-inner .relict-logo-wrap:hover {
-  transform: scale(1.06);
-}
-.rxi-player-overlay .rxi-p-inner .relict-logo-wrap .rxl-svg {
-  display: block !important;
-  width: auto !important;
-  overflow: hidden;
-  background: transparent !important;
-}
-.rxi-player-overlay .rxi-p-inner .relict-logo-wrap.is-header .rxl-svg {
-  height: 36px !important;
-}
-.rxi-player-overlay .rxi-p-inner .relict-logo-wrap.is-hero .rxl-svg {
-  height: 108px !important;
-}
-.rxi-player-overlay .rxi-p-inner .relict-logo-wrap .rxl-stripes {
-  transform: translateX(-160px);
-  opacity: 0;
-  animation: rxp-rxl-stripes-loop 4.6s cubic-bezier(0.22, 1, 0.36, 1) 1.2s infinite;
-}
-.rxi-player-overlay .rxi-p-inner .relict-logo-wrap .rxl-sheen {
-  transform: skewX(-22deg) translateX(0px);
-  opacity: 0;
-  animation: rxp-rxl-sheen-loop 4.6s cubic-bezier(0.22, 1, 0.36, 1) 1.2s infinite;
-}
-.rxi-player-overlay .rxi-p-inner .relict-logo-wrap.rxl-play .rxl-stem-draw {
-  animation: rxp-rxl-fold-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
-}
-.rxi-player-overlay .rxi-p-inner .relict-logo-wrap.rxl-play .rxl-bowl-draw {
-  animation: rxp-rxl-fold-right 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
-}
-.rxi-player-overlay .rxi-p-inner .relict-logo-wrap.rxl-play .rxl-leg-draw {
-  animation: rxp-rxl-fold-down 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
-}
-.rxi-player-overlay .rxi-p-inner .relict-logo-wrap.rxl-play .rxl-stripes {
-  animation: rxp-rxl-stripes-burst 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
-}
-.rxi-player-overlay .rxi-p-inner .relict-logo-wrap.rxl-play .rxl-sheen {
-  animation: rxp-rxl-sheen-burst 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
-}
-@keyframes rxp-rxl-stripes-loop {
-  0%, 56%   { transform: translateX(-160px); opacity: 0; }
-  62%       { opacity: 0.85; }
-  78%       { opacity: 0.85; }
-  84%, 100% { transform: translateX(235px); opacity: 0; }
-}
-@keyframes rxp-rxl-sheen-loop {
-  0%, 60%   { transform: skewX(-22deg) translateX(0px); opacity: 0; }
-  68%       { opacity: 0.9; }
-  82%       { opacity: 0.9; }
-  88%, 100% { transform: skewX(-22deg) translateX(500px); opacity: 0; }
-}
-@keyframes rxp-rxl-fold-up {
-  0%   { clip-path: inset(100% 0 0 0); opacity: 0; }
-  20%  { opacity: 1; }
-  100% { clip-path: inset(0 0 0 0); opacity: 1; }
-}
-@keyframes rxp-rxl-fold-right {
-  0%   { clip-path: inset(0 100% 0 0); opacity: 0; }
-  20%  { opacity: 1; }
-  100% { clip-path: inset(0 0 0 0); opacity: 1; }
-}
-@keyframes rxp-rxl-fold-down {
-  0%   { clip-path: inset(0 0 100% 0); opacity: 0; }
-  20%  { opacity: 1; }
-  100% { clip-path: inset(0 0 0 0); opacity: 1; }
-}
-@keyframes rxp-rxl-stripes-burst {
-  0%   { transform: translateX(-160px); opacity: 0; }
-  20%  { opacity: 0.92; }
-  82%  { opacity: 0.92; }
-  100% { transform: translateX(235px); opacity: 0; }
-}
-@keyframes rxp-rxl-sheen-burst {
-  0%   { transform: skewX(-22deg) translateX(0px); opacity: 0; }
-  20%  { opacity: 0.95; }
-  85%  { opacity: 0.95; }
-  100% { transform: skewX(-22deg) translateX(500px); opacity: 0; }
-}
-.rxi-player-overlay .rxi-p-inner {
+
+/* === Self-contained Relict TV "R" + Streaks Animation === */
+.rxi-player-overlay .rxp-scene {
   position: absolute;
   inset: 0;
-  z-index: 999999;
-  background: radial-gradient(circle at center, #081229 0%, #03050a 56%, #000000 100%);
+  overflow: hidden;
+  pointer-events: none;
+}
+.rxi-player-overlay .rxp-aura {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(circle at 50% 50%, rgba(37, 99, 235, 0.46) 0%, rgba(29, 78, 216, 0.16) 32%, transparent 64%);
+  opacity: 0;
+  transform: scale(0.7);
+  animation: rxp-aura-bloom 2.85s ease-out forwards;
+}
+.rxi-player-overlay .rxp-r-center {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  cursor: pointer;
-  animation: rxp-rxi-fade-out 0.65s ease 2.45s forwards;
-}
-.rxi-player-overlay .rxi-p-inner.rxi-hidden { display: none !important; }
-.rxi-player-overlay .rxi-p-inner .rxi-aura {
-  position: absolute;
-  width: 340px;
-  height: 340px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.42) 0%, rgba(29, 78, 216, 0.14) 45%, transparent 72%);
-  opacity: 0;
-  transform: scale(0.6);
-  animation: rxp-rxi-aura-in 2.2s ease 0.45s forwards;
+  z-index: 3;
   pointer-events: none;
 }
-.rxi-player-overlay .rxi-p-inner .rxi-stage {
-  position: relative;
-  z-index: 3;
-  width: min(46cqw, 220px);
-  will-change: transform, opacity, filter;
-  animation: rxp-rxi-zoom-rush 1.15s cubic-bezier(0.7, 0, 0.84, 0) 1.55s forwards;
+.rxi-player-overlay .rxp-r-stage {
+  height: 54%;
+  max-width: 44%;
+  aspect-ratio: 4 / 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  filter: drop-shadow(0 0 24px rgba(59, 130, 246, 0.58));
+  will-change: transform, opacity;
+  animation: rxp-r-zoom 2.35s cubic-bezier(0.55, 0.02, 0.85, 0.25) forwards;
 }
-.rxi-player-overlay .rxi-p-inner .rxi-svg {
+.rxi-player-overlay .rxp-r-svg {
   width: 100%;
-  height: auto;
+  height: 100%;
   display: block;
   overflow: visible;
 }
-.rxi-player-overlay .rxi-p-inner .rxi-stem {
-  clip-path: inset(100% 0 0 0);
-  opacity: 0;
-  animation: rxp-rxi-draw-up 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+.rxi-player-overlay .rxp-r-stem-path {
+  animation: rxp-draw-line 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
 }
-.rxi-player-overlay .rxi-p-inner .rxi-bowl {
-  clip-path: inset(0 100% 0 0);
-  opacity: 0;
-  animation: rxp-rxi-draw-right 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
+.rxi-player-overlay .rxp-r-bowl-path {
+  animation: rxp-draw-line 0.50s cubic-bezier(0.25, 0.9, 0.35, 1) 0.30s forwards;
 }
-.rxi-player-overlay .rxi-p-inner .rxi-leg {
-  clip-path: inset(0 0 100% 0);
-  opacity: 0;
-  animation: rxp-rxi-draw-down 0.50s cubic-bezier(0.22, 1, 0.36, 1) 0.70s forwards;
+.rxi-player-overlay .rxp-r-leg-path {
+  animation: rxp-draw-line 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.56s forwards;
 }
-.rxi-player-overlay .rxi-p-inner .rxi-sheen {
+.rxi-player-overlay .rxp-r-fold {
   opacity: 0;
-  animation: rxp-rxi-sheen-move 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.08s forwards;
+  animation: rxp-fade-in 0.34s ease 0.72s forwards;
 }
-.rxi-player-overlay .rxi-p-inner .rxi-streaks {
+.rxi-player-overlay .rxp-r-sheen {
+  opacity: 0;
+  transform: translateX(0px);
+  animation: rxp-sheen-sweep 0.72s ease-in-out 0.82s forwards;
+}
+.rxi-player-overlay .rxp-streaks {
   position: absolute;
   inset: 0;
-  z-index: 2;
-  pointer-events: none;
   overflow: hidden;
-}
-.rxi-player-overlay .rxi-p-inner .rxi-streak {
-  position: absolute;
-  top: -12%;
-  bottom: -12%;
-  opacity: 0;
-  transform: scaleX(0.1) translateX(0);
-  filter: blur(1px);
-  animation: rxp-rxi-streak-fly var(--dur, 0.85s) cubic-bezier(0.16, 1, 0.3, 1) var(--del, 1.72s) forwards;
-}
-.rxi-player-overlay .rxi-p-inner .rxi-hint {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 5;
-  color: rgba(148, 163, 184, 0.45);
-  font-size: 12px;
-  font-family: inherit;
-  letter-spacing: 0.4px;
+  z-index: 4;
   pointer-events: none;
 }
-@keyframes rxp-rxi-draw-up {
-  0%   { clip-path: inset(100% 0 0 0); opacity: 0; }
-  20%  { opacity: 1; }
-  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+.rxi-player-overlay .rxp-streak {
+  position: absolute;
+  top: -15%;
+  height: 130%;
+  opacity: 0;
+  border-radius: 2px;
+  will-change: transform, opacity;
+  animation: rxp-streak-burst var(--dur, 0.82s) cubic-bezier(0.16, 0.84, 0.44, 1) var(--del, 1.72s) forwards;
 }
-@keyframes rxp-rxi-draw-right {
-  0%   { clip-path: inset(0 100% 0 0); opacity: 0; }
-  20%  { opacity: 1; }
-  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+
+@keyframes rxp-aura-bloom {
+  0%   { opacity: 0; transform: scale(0.65); }
+  22%  { opacity: 0.78; transform: scale(1.0); }
+  62%  { opacity: 0.95; transform: scale(1.18); }
+  100% { opacity: 0; transform: scale(1.65); }
 }
-@keyframes rxp-rxi-draw-down {
-  0%   { clip-path: inset(0 0 100% 0); opacity: 0; }
-  20%  { opacity: 1; }
-  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+@keyframes rxp-draw-line {
+  from { stroke-dashoffset: 100; }
+  to   { stroke-dashoffset: 0; }
 }
-@keyframes rxp-rxi-sheen-move {
-  0%   { transform: skewX(-22deg) translateX(0px); opacity: 0; }
-  20%  { opacity: 1; }
-  85%  { opacity: 1; }
-  100% { transform: skewX(-22deg) translateX(520px); opacity: 0; }
+@keyframes rxp-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
-@keyframes rxp-rxi-aura-in {
-  0%   { opacity: 0; transform: scale(0.6); }
-  50%  { opacity: 0.9; transform: scale(1.1); }
-  100% { opacity: 0; transform: scale(3.8); }
+@keyframes rxp-sheen-sweep {
+  0%   { opacity: 0; transform: translateX(0px); }
+  20%  { opacity: 0.92; }
+  80%  { opacity: 0.85; }
+  100% { opacity: 0; transform: translateX(430px); }
 }
-@keyframes rxp-rxi-zoom-rush {
-  0%   { transform: scale(1);    filter: drop-shadow(0 0 24px rgba(37, 99, 235, 0.45)); opacity: 1; }
-  18%  { transform: scale(0.95); filter: drop-shadow(0 0 42px rgba(59, 130, 246, 0.78)); opacity: 1; }
-  65%  { transform: scale(4.8);  filter: drop-shadow(0 0 85px rgba(96, 165, 250, 0.95)); opacity: 0.92; }
-  100% { transform: scale(18);   filter: drop-shadow(0 0 130px rgba(147, 197, 253, 1)); opacity: 0; }
+@keyframes rxp-r-zoom {
+  0%   { transform: scale(0.92); opacity: 1; }
+  58%  { transform: scale(1.02); opacity: 1; }
+  72%  { transform: scale(1.14); opacity: 1; }
+  86%  { transform: scale(2.25); opacity: 0.92; }
+  100% { transform: scale(3.90); opacity: 0; }
 }
-@keyframes rxp-rxi-streak-fly {
-  0%   { opacity: 0; transform: scaleX(0.12) translateX(0); }
-  25%  { opacity: 0.95; }
-  100% { opacity: 0; transform: scaleX(2.8) translateX(var(--tx, 0px)); }
-}
-@keyframes rxp-rxi-fade-out {
-  0%   { opacity: 1; }
-  100% { opacity: 0; visibility: hidden; pointer-events: none; }
+@keyframes rxp-streak-burst {
+  0%   { opacity: 0; transform: translateX(0px) scaleX(0.45); }
+  18%  { opacity: 0.96; }
+  74%  { opacity: 0.88; }
+  100% { opacity: 0; transform: translateX(var(--tx, 0px)) scaleX(2.8); }
 }
 </style>
 </head>
@@ -951,46 +822,74 @@
   if (window.__RELICT_PLAYER_INTRO_INIT__) return;
   window.__RELICT_PLAYER_INTRO_INIT__ = true;
 
-  // Track internal clicks (e.g. Relict TV logo back to homepage, nav links) so homepage intro never replays on return
-  document.addEventListener("click", function (e) {
-    try {
-      var t = e.target;
-      if (!t || !t.closest || t.closest(".rxi-player-overlay")) return;
-      var a = t.closest("a[href]");
-      if (a) {
-        var href = a.getAttribute("href") || "";
-        if (!href || href.charAt(0) === "#" || a.target === "_blank") return;
-        var u = new URL(a.href, window.location.href);
-        if (u.origin === window.location.origin) {
-          sessionStorage.setItem("rxi_internal_ts", String(Date.now()));
-        }
-        return;
-      }
-      var btn = t.closest("[onclick], .logo, .brand, [class*='logo'], [class*='brand']");
-      if (btn) {
-        var oc = btn.getAttribute("onclick") || "";
-        var cls = (btn.className || "").toString();
-        if (/location|history\.back|href/i.test(oc) || /logo|brand/i.test(cls)) {
-          sessionStorage.setItem("rxi_internal_ts", String(Date.now()));
-        }
-      }
-    } catch (err) {}
-  }, true);
+  // Keep a safe no-op if any legacy element still calls window.playRelictSound
+  if (typeof window.playRelictSound !== "function") {
+    window.playRelictSound = function () { return false; };
+  }
 
-  // Ensure bfcache back navigation never leaves homepage stuck behind intro overlay
-  window.addEventListener("pageshow", function (ev) {
-    if (ev.persisted) {
-      var hi = document.getElementById("relict-intro");
-      if (hi) {
-        document.documentElement.classList.add("rxi-skip-home");
-        document.documentElement.classList.remove("rxi-lock");
-        if (document.body) document.body.classList.remove("rxi-lock");
-        hi.remove();
-      }
-    }
-  });
+  var SVG_R_HTML =
+    '<div class="rxp-scene">' +
+      '<div class="rxp-aura"></div>' +
+      '<div class="rxp-r-center">' +
+        '<div class="rxp-r-stage">' +
+          '<svg class="rxp-r-svg" viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">' +
+            '<defs>' +
+              '<linearGradient id="rxp-g-stem" x1="0%" y1="100%" x2="0%" y2="0%">' +
+                '<stop offset="0%" stop-color="#0b1d56"/>' +
+                '<stop offset="55%" stop-color="#1d4ed8"/>' +
+                '<stop offset="100%" stop-color="#2563eb"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="rxp-g-bowl" x1="0%" y1="0%" x2="100%" y2="100%">' +
+                '<stop offset="0%" stop-color="#1d4ed8"/>' +
+                '<stop offset="50%" stop-color="#2563eb"/>' +
+                '<stop offset="100%" stop-color="#60a5fa"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="rxp-g-leg" x1="0%" y1="0%" x2="100%" y2="100%">' +
+                '<stop offset="0%" stop-color="#1e40af"/>' +
+                '<stop offset="48%" stop-color="#3b82f6"/>' +
+                '<stop offset="100%" stop-color="#93c5fd"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="rxp-g-fold" x1="0%" y1="0%" x2="0%" y2="100%">' +
+                '<stop offset="0%" stop-color="#020617" stop-opacity="0.58"/>' +
+                '<stop offset="100%" stop-color="#020617" stop-opacity="0"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="rxp-g-sheen" x1="0%" y1="0%" x2="100%" y2="0%">' +
+                '<stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>' +
+                '<stop offset="46%" stop-color="#e0f2fe" stop-opacity="0.72"/>' +
+                '<stop offset="54%" stop-color="#ffffff" stop-opacity="0.92"/>' +
+                '<stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>' +
+              '</linearGradient>' +
+              '<clipPath id="rxp-clip-stem">' +
+                '<rect x="18" y="20" width="58" height="260" rx="3"/>' +
+              '</clipPath>' +
+              '<clipPath id="rxp-clip-leg">' +
+                '<polygon points="66,164 138,164 228,280 156,280"/>' +
+              '</clipPath>' +
+              '<mask id="rxp-r-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="300">' +
+                '<rect x="18" y="20" width="58" height="260" rx="3" fill="#ffffff"/>' +
+                '<path d="M 64 49 L 134 49 A 58 58 0 0 1 134 165 L 64 165" fill="none" stroke="#ffffff" stroke-width="58"/>' +
+                '<polygon points="66,164 138,164 228,280 156,280" fill="#ffffff"/>' +
+              '</mask>' +
+            '</defs>' +
+            '<g clip-path="url(#rxp-clip-stem)">' +
+              '<path class="rxp-r-stem-path" d="M 47 284 L 47 16" fill="none" stroke="url(#rxp-g-stem)" stroke-width="64" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>' +
+            '</g>' +
+            '<g clip-path="url(#rxp-clip-leg)">' +
+              '<path class="rxp-r-leg-path" d="M 102 158 L 194 286" fill="none" stroke="url(#rxp-g-leg)" stroke-width="90" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>' +
+              '<rect class="rxp-r-fold" x="58" y="162" width="94" height="58" fill="url(#rxp-g-fold)"/>' +
+            '</g>' +
+            '<path class="rxp-r-bowl-path" d="M 64 49 L 134 49 A 58 58 0 0 1 134 165 L 64 165" fill="none" stroke="url(#rxp-g-bowl)" stroke-width="58" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>' +
+            '<g mask="url(#rxp-r-mask)">' +
+              '<g transform="rotate(20 120 150)">' +
+                '<rect class="rxp-r-sheen" x="-115" y="-80" width="84" height="460" fill="url(#rxp-g-sheen)"/>' +
+              '</g>' +
+            '</g>' +
+          '</svg>' +
+        '</div>' +
+      '</div>' +
+      '<div class="rxp-streaks"></div>' +
+    '</div>';
 
-  var INNER_HTML = "\n  \n  <div class=\"rxi-streaks rxi-p-streaks\"><\/div>\n  <div class=\"rxi-aura\"><\/div>\n  <div class=\"rxi-stage\">\n    <svg class=\"rxi-svg\" viewBox=\"0 0 240 280\" xmlns=\"http://www.w3.org/2000/svg\">\n      <defs>\n        <clipPath><path d=\"M0,0 H240 V260 Q120,242 0,260 Z\"/><\/clipPath>\n        <mask>\n          <g clip-path=\"url(#rxi-clip)\" fill=\"#ffffff\">\n            <path d=\"M70,20 H126 A79,79 0 0 1 126,178 H70 V134 H126 A35,35 0 0 0 126,64 H70 Z\"/>\n            <rect x=\"30\" y=\"20\" width=\"44\" height=\"250\"/>\n            <polygon points=\"74,134 125,134 201,265 150,265\"/>\n          <\/g>\n        <\/mask>\n        <linearGradient x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n          <stop offset=\"0\" stop-color=\"#1E40AF\"/>\n          <stop offset=\"1\" stop-color=\"#0F2978\"/>\n        <\/linearGradient>\n        <linearGradient x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n          <stop offset=\"0\" stop-color=\"#2563EB\"/>\n          <stop offset=\"1\" stop-color=\"#1D4ED8\"/>\n        <\/linearGradient>\n        <linearGradient x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n          <stop offset=\"0\" stop-color=\"#2563EB\"/>\n          <stop offset=\"0.65\" stop-color=\"#3B82F6\"/>\n          <stop offset=\"1\" stop-color=\"#93C5FD\"/>\n        <\/linearGradient>\n        <linearGradient x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n          <stop offset=\"0\" stop-color=\"rgba(255,255,255,0)\"/>\n          <stop offset=\"0.5\" stop-color=\"rgba(224,242,254,0.88)\"/>\n          <stop offset=\"1\" stop-color=\"rgba(255,255,255,0)\"/>\n        <\/linearGradient>\n        <filter x=\"-25%\" y=\"-25%\" width=\"160%\" height=\"160%\">\n          <feDropShadow dx=\"0\" dy=\"2\" stdDeviation=\"6\" flood-color=\"#020617\" flood-opacity=\"0.82\"/>\n        <\/filter>\n      <\/defs>\n      <g clip-path=\"url(#rxi-clip)\">\n        <path class=\"rxi-bowl\" d=\"M70,20 H126 A79,79 0 0 1 126,178 H70 V134 H126 A35,35 0 0 0 126,64 H70 Z\" fill=\"url(#rxi-g2)\"/>\n        <rect class=\"rxi-stem\" x=\"30\" y=\"20\" width=\"44\" height=\"250\" fill=\"url(#rxi-g1)\" filter=\"url(#rxi-sh)\"/>\n        <polygon class=\"rxi-leg\" points=\"74,134 125,134 201,265 150,265\" fill=\"url(#rxi-g3)\" filter=\"url(#rxi-sh)\"/>\n      <\/g>\n      <g mask=\"url(#rxi-mask)\">\n        <rect class=\"rxi-sheen\" x=\"-160\" y=\"-40\" width=\"110\" height=\"360\" fill=\"url(#rxi-sheen-g)\"/>\n      <\/g>\n    <\/svg>\n  <\/div>\n";
   var AudioCtx = window.AudioContext || window.webkitAudioContext;
   var pCtx = null;
   var reverbBuf = null;
@@ -1104,6 +1003,7 @@
       bus.connect(dry);
       bus.connect(wet);
 
+      // 1) Sub-bass ignition (stem rises)
       var sub = c.createOscillator();
       var subG = c.createGain();
       sub.type = "sine";
@@ -1131,6 +1031,7 @@
       fifth.start(t + 0.12);
       fifth.stop(t + 2.85);
 
+      // 2) Silk ribbon whoosh (bowl sweeps)
       var sw = c.createBufferSource();
       sw.buffer = noiseBuf;
       var swF = c.createBiquadFilter();
@@ -1149,6 +1050,7 @@
       sw.start(t + 0.30);
       sw.stop(t + 1.58);
 
+      // 3) Dm(add9) velvet pad (leg locks in)
       var padFilter = c.createBiquadFilter();
       padFilter.type = "lowpass";
       padFilter.Q.setValueAtTime(1.1, t + 0.62);
@@ -1176,11 +1078,13 @@
         }
       }
 
+      // 4) Crystalline chime (sheen sweeps)
       playGlassNote(bus, 440.00, t + 0.70, 1.50, 0.22);
       playGlassNote(bus, 587.33, t + 0.86, 1.65, 0.24);
       playGlassNote(bus, 659.25, t + 1.08, 1.95, 0.25);
       playGlassNote(bus, 880.00, t + 1.16, 1.85, 0.09);
 
+      // 5) Warp zoom rush (streaks explode)
       var wr = c.createBufferSource();
       wr.buffer = noiseBuf;
       var wrF = c.createBiquadFilter();
@@ -1205,24 +1109,25 @@
     }
   }
 
-  function populateStreaks(root) {
-    var box = root.querySelector(".rxi-p-streaks");
+  function populateStreaks(root, hostW) {
+    var box = root.querySelector(".rxp-streaks");
     if (!box) return;
     box.innerHTML = "";
+    var wRef = hostW > 80 ? hostW : 960;
     var colors = ["#0f2978","#1d4ed8","#2563eb","#3b82f6","#60a5fa","#93c5fd","#e0f2fe","#1e3a8a"];
     for (var i = 0; i < 28; i++) {
       var s = document.createElement("span");
-      s.className = "rxi-streak";
+      s.className = "rxp-streak";
       var pos = (i / 27) * 100;
-      var w = 3 + ((i * 19) % 16);
+      var w = Math.max(2, Math.round((3 + ((i * 19) % 16)) * (wRef / 1280)));
       var c = colors[i % colors.length];
-      var dist = (pos - 50) * 11;
-      var del = 1.72 + ((i * 7) % 10) * 0.032;
+      var distPx = ((pos - 50) / 50) * (wRef * 0.62);
+      var del = 1.66 + ((i * 7) % 10) * 0.032;
       var dur = 0.72 + ((i * 5) % 6) * 0.055;
       s.style.left = pos + "%";
       s.style.width = w + "px";
       s.style.background = "linear-gradient(180deg, transparent 0%, " + c + " 28%, " + c + " 72%, transparent 100%)";
-      s.style.setProperty("--tx", dist + "px");
+      s.style.setProperty("--tx", distPx.toFixed(1) + "px");
       s.style.setProperty("--del", del.toFixed(3) + "s");
       s.style.setProperty("--dur", dur.toFixed(3) + "s");
       box.appendChild(s);
@@ -1280,14 +1185,6 @@
     gate.innerHTML = '<div class="rxi-p-brand">Relict TV</div><button type="button" class="rxi-p-btn">▶ تشغيل</button>';
     var playBtn = gate.querySelector(".rxi-p-btn");
 
-    var scaler = document.createElement("div");
-    scaler.className = "rxi-p-scaler";
-    var inner = document.createElement("div");
-    inner.className = "rxi-p-inner";
-    inner.innerHTML = INNER_HTML;
-    scaler.appendChild(inner);
-
-    ov.appendChild(scaler);
     ov.appendChild(gate);
     host.appendChild(ov);
 
@@ -1334,14 +1231,6 @@
           ov.style.height = (r.height / sy).toFixed(1) + "px";
         }
         ov.style.borderRadius = getComputedStyle(target).borderRadius || "0px";
-
-        var drawW = parseFloat(ov.style.width) || r.width;
-        var drawH = parseFloat(ov.style.height) || r.height;
-        var scale = Math.min(drawW / 1280, drawH / 720);
-        if (!isFinite(scale) || scale <= 0) scale = 1;
-        scaler.style.width = Math.ceil(drawW / scale) + "px";
-        scaler.style.height = Math.ceil(drawH / scale) + "px";
-        scaler.style.transform = "translate(-50%, -50%) scale(" + scale.toFixed(5) + ")";
       }
       rafId = requestAnimationFrame(syncPosition);
     }
@@ -1360,7 +1249,13 @@
     function launch() {
       if (!alive || launched) return;
       launched = true;
-      populateStreaks(inner);
+
+      // Mount fresh SVG R scene at the exact instant of click so CSS animations ALWAYS start from 0.00s
+      var holder = document.createElement("div");
+      holder.innerHTML = SVG_R_HTML;
+      var scene = holder.firstElementChild;
+      ov.appendChild(scene);
+      populateStreaks(scene, ov.clientWidth || target.getBoundingClientRect().width || 960);
 
       if (AudioCtx) {
         try { playIntroSound(); } catch (e) {}
@@ -1380,10 +1275,9 @@
         finished = true;
         cleanup();
         if (opts.onDone) opts.onDone();
-      }, 3380);
+      }, 3400);
     }
 
-    // STRICTLY trigger on clicking the ▶ تشغيل button inside the player box
     playBtn.addEventListener("click", function (e) {
       e.preventDefault();
       e.stopPropagation();
@@ -1394,7 +1288,6 @@
     activeOverlays.set(target, ov);
     syncPosition();
 
-    // Only auto-launch for direct <video> where the user ALREADY clicked the native play button
     if (!opts.waitGate) {
       launch();
     }
@@ -1402,7 +1295,7 @@
     return ov;
   }
 
-  // === Native <video> handling (movies, series, anime direct mp4/m3u8) ===
+  // Native <video> players (mp4 / m3u8 / HLS / Plyr / Video.js)
   document.addEventListener("play", function (e) {
     var v = e.target;
     if (!v || v.tagName !== "VIDEO" || v.hasAttribute("data-rxi-ignore")) return;
@@ -1439,10 +1332,9 @@
     });
   }, true);
 
-  // === External <iframe> player handling (BingeAPI, VidLink, VidCore, server/episode switchers) ===
+  // External <iframe> players (BingeAPI, VidLink, VidCore, episode/server switchers)
   function isPlayableIframe(frame) {
     if (!frame || frame.tagName !== "IFRAME" || frame.hasAttribute("data-rxi-ignore")) return false;
-    if (frame.closest("#relict-intro")) return false;
     var src = frame.getAttribute("src") || frame.dataset.rxiDeferredSrc || "";
     if (!src || src === "about:blank") return false;
     if (BAD_IFRAME_RE.test(src)) return false;
@@ -1464,7 +1356,6 @@
     frame.dataset.rxiDeferredSrc = currentSrc;
     frame.setAttribute("src", "about:blank");
 
-    // NEVER auto-launch: wait strictly until user clicks ▶ تشغيل inside the player box
     mountPlayerOverlay(frame, {
       waitGate: true,
       onPreFinish: function () {
