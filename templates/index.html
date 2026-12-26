@@ -12,16 +12,10 @@
       if (performance.navigation.type === 1) navType = "reload";
       else if (performance.navigation.type === 2) navType = "back_forward";
     }
-    var sameOrigin = false;
-    var isLoginRef = false;
-    if (document.referrer) {
-      try {
-        var refUrl = new URL(document.referrer);
-        sameOrigin = (refUrl.origin === window.location.origin);
-        isLoginRef = /\/login\b/i.test(refUrl.pathname);
-      } catch (e) {}
-    }
-    var skip = (navType !== "reload") && (navType === "back_forward" || (sameOrigin && !isLoginRef));
+    var isReload = (navType === "reload");
+    var isBF = (navType === "back_forward");
+    var seen = (sessionStorage.getItem("rxi_entry_seen_v13") === "1");
+    var skip = isReload || isBF || seen;
     window.__RXI_SKIP_INTRO__ = skip;
     if (skip) {
       document.documentElement.classList.add("rxi-bare-skip");
@@ -29,8 +23,8 @@
       document.documentElement.classList.add("rxi-lock");
     }
   } catch (e) {
-    window.__RXI_SKIP_INTRO__ = false;
-    document.documentElement.classList.add("rxi-lock");
+    window.__RXI_SKIP_INTRO__ = true;
+    document.documentElement.classList.add("rxi-bare-skip");
   }
 })();
 </script>
@@ -871,7 +865,8 @@
 </style>
 <style id="rx-discovery-css">
 #rx-discovery-hub {
-  width: min(94%, 1380px);
+  width: 100%;
+  max-width: 1380px;
   margin: 26px auto 10px;
   padding: 20px 22px;
   border-radius: 18px;
@@ -1524,28 +1519,66 @@ body.rxi-lock {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #000000;
+  background: radial-gradient(circle at center, #081229 0%, #03050a 56%, #000000 100%);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
+  font-family: inherit;
+}
+.rxig-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  padding: 24px;
+  text-align: center;
+}
+.rxig-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.rxig-r-svg,
+.rxig-r-img {
+  width: clamp(46px, 7.5vw, 68px);
+  height: clamp(56px, 9vw, 82px);
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 0 22px rgba(59, 130, 246, 0.55));
+}
+.rxig-wordmark {
+  font-size: clamp(30px, 5.2vw, 48px);
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: #f8fafc;
+  line-height: 1;
+  text-shadow: 0 0 26px rgba(59, 130, 246, 0.45);
 }
 #rxi-bare-enter {
   appearance: none;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.30);
-  color: #ffffff;
+  background: rgba(37, 99, 235, 0.22);
+  border: 1px solid rgba(96, 165, 250, 0.72);
+  color: #f0f9ff;
   font-family: inherit;
-  font-size: 18px;
-  font-weight: 700;
-  padding: 13px 38px;
+  font-size: clamp(16px, 2.2vw, 19px);
+  font-weight: 800;
+  padding: 12px 38px;
   border-radius: 999px;
   cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 0 24px rgba(37, 99, 235, 0.36);
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.16s ease;
 }
 #rxi-bare-enter:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.65);
-  transform: scale(1.03);
+  background: rgba(37, 99, 235, 0.46);
+  border-color: rgba(147, 197, 253, 0.92);
+  box-shadow: 0 0 34px rgba(59, 130, 246, 0.62);
+  transform: scale(1.04);
 }
 #relict-intro .rxi-gate {
   display: none !important;
@@ -1553,9 +1586,14 @@ body.rxi-lock {
   pointer-events: none !important;
 }
 </style>
+<style id="rx-discovery-align-css">
+body > #rx-discovery-hub {
+  width: min(94%, 1380px);
+}
+</style>
 </head>
 <body>
-<div id="rxi-bare-gate" role="dialog" aria-label="اضغط للدخول"><button type="button" id="rxi-bare-enter">اضغط للدخول</button></div>
+<div id="rxi-bare-gate" role="dialog" aria-label="Relict TV"><div class="rxig-stack"><div class="rxig-logo"><span class="rxig-wordmark">Relict TV</span><svg class="rxig-r-svg" viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="rxig-g-stem" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#0b1d56"/><stop offset="55%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#2563eb"/></linearGradient><linearGradient id="rxig-g-bowl" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1d4ed8"/><stop offset="50%" stop-color="#2563eb"/><stop offset="100%" stop-color="#60a5fa"/></linearGradient><linearGradient id="rxig-g-leg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1e40af"/><stop offset="48%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#93c5fd"/></linearGradient><linearGradient id="rxig-g-fold" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#020617" stop-opacity="0.55"/><stop offset="100%" stop-color="#020617" stop-opacity="0"/></linearGradient><clipPath id="rxig-clip-stem"><rect x="18" y="20" width="58" height="260" rx="3"/></clipPath><clipPath id="rxig-clip-leg"><polygon points="66,164 138,164 228,280 156,280"/></clipPath></defs><g clip-path="url(#rxig-clip-stem)"><path d="M 47 284 L 47 16" fill="none" stroke="url(#rxig-g-stem)" stroke-width="64"/></g><g clip-path="url(#rxig-clip-leg)"><path d="M 102 158 L 194 286" fill="none" stroke="url(#rxig-g-leg)" stroke-width="90"/><rect x="58" y="162" width="94" height="58" fill="url(#rxig-g-fold)"/></g><path d="M 64 49 L 134 49 A 58 58 0 0 1 134 165 L 64 165" fill="none" stroke="url(#rxig-g-bowl)" stroke-width="58"/></svg></div><button type="button" id="rxi-bare-enter">اضغط للدخول</button></div></div>
 <template id="rxi-orig-tpl"><div id="relict-intro" aria-hidden="true">
   <div class="rxi-gate" id="rxi-gate">
     <div class="rxi-gate-brand">Relict TV</div>
@@ -1607,6 +1645,8 @@ body.rxi-lock {
     </svg>
   </div>
 </div></template>
+
+
 
 
 
@@ -1873,6 +1913,61 @@ body.rxi-lock {
         cards.forEach(card => observer.observe(card));
     </script>
 <!-- === RELICT TV FOOTER === -->
+
+<section id="rx-discovery-hub" aria-label="التصنيفات والسنوات والمشاهير">
+  <div class="rx-hub-top">
+    <h2 class="rx-hub-title">اكتشف حسب التصنيف، السنة والنجوم</h2>
+    <div class="rx-controls-row">
+      <button type="button" class="rx-pill active" data-rx-type="movie">أفلام</button>
+      <button type="button" class="rx-pill" data-rx-type="tv">مسلسلات</button>
+      <button type="button" class="rx-pill" data-rx-type="anime">أنمي</button>
+      <select id="rx-year-select" class="rx-select" aria-label="اختر السنة">
+        <option value="">كل السنوات</option>
+      </select>
+      <select id="rx-sort-select" class="rx-select" aria-label="الترتيب">
+        <option value="popularity.desc">الأكثر شهرة</option>
+        <option value="vote_average.desc">الأعلى تقييماً</option>
+        <option value="release_date.desc">الأحدث</option>
+      </select>
+      <button type="button" id="rx-reset-btn" class="rx-pill rx-clear-btn" hidden>✕ إغلاق الفلتر</button>
+    </div>
+  </div>
+
+  <div class="rx-sub-label"><span>التصنيفات</span><span style="display:inline-flex;gap:6px;flex-wrap:wrap;" id="rx-decade-strip"></span></div>
+  <div class="rx-scroll-strip" id="rx-genre-strip"></div>
+
+  <div class="rx-sub-label" style="margin-top:14px;">
+    <span>أشهر النجوم والمشاهير</span>
+    <div class="rx-actor-search-wrap">
+      <input type="search" id="rx-actor-search" class="rx-actor-input" placeholder="ابحث عن أي ممثل (جينا أورتيغا، براد بيت...)">
+      <button type="button" id="rx-actor-search-btn" class="rx-pill">بحث</button>
+    </div>
+  </div>
+  <div class="rx-scroll-strip" id="rx-actors-strip">
+    <span style="color:#94a3b8;font-size:13px;padding:10px;">جاري تحميل النجوم...</span>
+  </div>
+
+  <div id="rx-results-panel" hidden>
+    <div class="rx-results-head">
+      <div class="rx-results-title" id="rx-results-title"></div>
+      <div class="rx-controls-row" id="rx-actor-tabs" hidden>
+        <button type="button" class="rx-pill active" data-actor-tab="movies">الأفلام</button>
+        <button type="button" class="rx-pill" data-actor-tab="tv">المسلسلات</button>
+      </div>
+    </div>
+    <div id="rx-results-body"></div>
+    <div class="rx-load-more-wrap" id="rx-more-wrap" hidden>
+      <button type="button" id="rx-more-btn" class="rx-pill active">عرض المزيد</button>
+    </div>
+  </div>
+</section>
+<script id="rx-discovery-config">
+window.__RX_ROUTES__ = {
+  movie: '/watch/movie/__ID__',
+  tv: '/watch/tv/__ID__',
+  anime: '/watch/tv/__ID__'
+};
+</script>
 <footer id="relict-footer" style="margin-top:42px;padding:18px 16px 24px;border-top:1px solid rgba(59,130,246,0.18);background:rgba(5,10,20,0.65);text-align:center;font-family:inherit;direction:rtl;">
 <div class="rx-clean-footer">
   <span class="rx-copyright">© 2026 <strong>Relict TV</strong><span class="rx-reg">®</span> · All Rights Reserved</span>
@@ -1995,61 +2090,6 @@ function relictCopyDiscord(el) {
     });
   });
 })();
-</script>
-
-<section id="rx-discovery-hub" aria-label="التصنيفات والسنوات والمشاهير">
-  <div class="rx-hub-top">
-    <h2 class="rx-hub-title">اكتشف حسب التصنيف، السنة والنجوم</h2>
-    <div class="rx-controls-row">
-      <button type="button" class="rx-pill active" data-rx-type="movie">أفلام</button>
-      <button type="button" class="rx-pill" data-rx-type="tv">مسلسلات</button>
-      <button type="button" class="rx-pill" data-rx-type="anime">أنمي</button>
-      <select id="rx-year-select" class="rx-select" aria-label="اختر السنة">
-        <option value="">كل السنوات</option>
-      </select>
-      <select id="rx-sort-select" class="rx-select" aria-label="الترتيب">
-        <option value="popularity.desc">الأكثر شهرة</option>
-        <option value="vote_average.desc">الأعلى تقييماً</option>
-        <option value="release_date.desc">الأحدث</option>
-      </select>
-      <button type="button" id="rx-reset-btn" class="rx-pill rx-clear-btn" hidden>✕ إغلاق الفلتر</button>
-    </div>
-  </div>
-
-  <div class="rx-sub-label"><span>التصنيفات</span><span style="display:inline-flex;gap:6px;flex-wrap:wrap;" id="rx-decade-strip"></span></div>
-  <div class="rx-scroll-strip" id="rx-genre-strip"></div>
-
-  <div class="rx-sub-label" style="margin-top:14px;">
-    <span>أشهر النجوم والمشاهير</span>
-    <div class="rx-actor-search-wrap">
-      <input type="search" id="rx-actor-search" class="rx-actor-input" placeholder="ابحث عن أي ممثل (جينا أورتيغا، براد بيت...)">
-      <button type="button" id="rx-actor-search-btn" class="rx-pill">بحث</button>
-    </div>
-  </div>
-  <div class="rx-scroll-strip" id="rx-actors-strip">
-    <span style="color:#94a3b8;font-size:13px;padding:10px;">جاري تحميل النجوم...</span>
-  </div>
-
-  <div id="rx-results-panel" hidden>
-    <div class="rx-results-head">
-      <div class="rx-results-title" id="rx-results-title"></div>
-      <div class="rx-controls-row" id="rx-actor-tabs" hidden>
-        <button type="button" class="rx-pill active" data-actor-tab="movies">الأفلام</button>
-        <button type="button" class="rx-pill" data-actor-tab="tv">المسلسلات</button>
-      </div>
-    </div>
-    <div id="rx-results-body"></div>
-    <div class="rx-load-more-wrap" id="rx-more-wrap" hidden>
-      <button type="button" id="rx-more-btn" class="rx-pill active">عرض المزيد</button>
-    </div>
-  </div>
-</section>
-<script id="rx-discovery-config">
-window.__RX_ROUTES__ = {
-  movie: '/watch/movie/__ID__',
-  tv: '/watch/tv/__ID__',
-  anime: '/watch/tv/__ID__'
-};
 </script>
 <script id="rx-discovery-js">
 (function () {
@@ -2416,11 +2456,25 @@ window.__RX_ROUTES__ = {
   var tpl = document.getElementById("rxi-orig-tpl");
   if (!gate || !tpl) return;
 
+  function forceUnlock() {
+    document.documentElement.classList.remove("rxi-lock");
+    if (document.body) document.body.classList.remove("rxi-lock");
+  }
+
+  window.addEventListener("pageshow", function (ev) {
+    if (ev.persisted) {
+      var g = document.getElementById("rxi-bare-gate");
+      if (g) g.remove();
+      var hi = document.getElementById("relict-intro");
+      if (hi) hi.remove();
+      forceUnlock();
+    }
+  });
+
   if (window.__RXI_SKIP_INTRO__) {
     gate.remove();
     tpl.remove();
-    document.documentElement.classList.remove("rxi-lock");
-    if (document.body) document.body.classList.remove("rxi-lock");
+    forceUnlock();
     return;
   }
 
@@ -2431,21 +2485,19 @@ window.__RX_ROUTES__ = {
     if (started) return;
     started = true;
     window.__RXI_SKIP_INTRO__ = false;
+    try { sessionStorage.setItem("rxi_entry_seen_v13", "1"); } catch (e) {}
 
-    // Mount the exact original #relict-intro untouched
     var node = tpl.content.firstElementChild
       ? tpl.content.firstElementChild.cloneNode(true)
       : null;
     gate.remove();
     tpl.remove();
     if (!node) {
-      document.documentElement.classList.remove("rxi-lock");
-      if (document.body) document.body.classList.remove("rxi-lock");
+      forceUnlock();
       return;
     }
     document.body.insertBefore(node, document.body.firstChild);
 
-    // Execute exact original intro JS synchronously inside the user click gesture (unlocks Web Audio)
     var docHadOwn = Object.prototype.hasOwnProperty.call(document, "addEventListener");
     var winHadOwn = Object.prototype.hasOwnProperty.call(window, "addEventListener");
     var origDocAdd = document.addEventListener;
@@ -2476,8 +2528,7 @@ window.__RX_ROUTES__ = {
     } catch (e) {
       var broken = document.getElementById("relict-intro");
       if (broken) broken.remove();
-      document.documentElement.classList.remove("rxi-lock");
-      if (document.body) document.body.classList.remove("rxi-lock");
+      forceUnlock();
     } finally {
       if (docHadOwn) document.addEventListener = origDocAdd;
       else try { delete document.addEventListener; } catch (e) {}
@@ -2485,7 +2536,6 @@ window.__RX_ROUTES__ = {
       else try { delete window.addEventListener; } catch (e) {}
     }
 
-    // If original script put itself into rxi-waiting mode, trigger its hidden original enter button synchronously
     var mountedEl = document.getElementById("relict-intro");
     if (mountedEl && mountedEl.classList.contains("rxi-waiting")) {
       var oldGate = mountedEl.querySelector(".rxi-gate");
@@ -2495,11 +2545,66 @@ window.__RX_ROUTES__ = {
       }
       mountedEl.classList.remove("rxi-waiting");
     }
+
+    // Long failsafe only if scroll stays locked after animation finished
+    setTimeout(forceUnlock, 6500);
   }
 
   var btn = document.getElementById("rxi-bare-enter");
   if (btn) btn.addEventListener("click", function (e) { e.stopPropagation(); startOriginalIntro(); });
   gate.addEventListener("click", function () { startOriginalIntro(); });
+})();
+</script>
+<script id="rx-discovery-align-js">
+(function () {
+  function normAr(s) {
+    return String(s || "")
+      .replace(/[\u064B-\u065F\u0670]/g, "")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  function placeHub() {
+    var hub = document.getElementById("rx-discovery-hub");
+    if (!hub) return;
+    var footer = document.querySelector("footer");
+    var nodes = document.querySelectorAll("h1, h2, h3, h4, .section-title, .sec-title, .row-title, .grid-title, [class*='title'], [class*='heading']");
+    var anchor = null;
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.closest("header, nav, footer, #relict-intro, #rxi-bare-gate, #rx-discovery-hub")) continue;
+      if (el.children.length > 4) continue;
+      var t = normAr(el.textContent);
+      if (t.length > 0 && t.length <= 65 && (t.indexOf("احدث واشهر الافلام") !== -1 || t.indexOf("احدث الافلام") !== -1 || t.indexOf("اشهر الافلام") !== -1 || t.indexOf("احدث واشهر المسلسلات") !== -1 || t.indexOf("احدث الانمي") !== -1)) {
+        anchor = el;
+        while (anchor.parentElement && anchor.parentElement !== document.body) {
+          var p = anchor.parentElement;
+          if (p.tagName === "MAIN" || p.tagName === "BODY") break;
+          var cls = (p.className || "").toString().toLowerCase();
+          if (p.children.length <= 2 && /head|title|bar|label|header/.test(cls) && !/container|content|wrap|page|movies|grid|main/.test(cls)) {
+            anchor = p;
+          } else {
+            break;
+          }
+        }
+        break;
+      }
+    }
+    if (anchor && anchor.parentNode) {
+      var belowAnchor = (anchor.compareDocumentPosition(hub) & Node.DOCUMENT_POSITION_FOLLOWING);
+      var belowFooter = footer && (footer.compareDocumentPosition(hub) & Node.DOCUMENT_POSITION_FOLLOWING);
+      if (belowAnchor || belowFooter || hub.parentNode !== anchor.parentNode) {
+        anchor.parentNode.insertBefore(hub, anchor);
+      }
+    } else if (footer && (footer.compareDocumentPosition(hub) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+      footer.parentNode.insertBefore(hub, footer);
+    }
+  }
+  placeHub();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", placeHub);
+  }
+  window.addEventListener("load", placeHub);
 })();
 </script>
 </body>
