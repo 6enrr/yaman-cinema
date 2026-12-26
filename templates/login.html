@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تسجيل الدخول والباقات | Relict TV</title>
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon-circle.png') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='relict_icon.svg') }}?v=2">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -192,14 +192,277 @@
             .layout { grid-template-columns: 1fr; }
         }
     </style>
+
+<style id="relict-fx-css">
+/* === Animated Logo (Header & Login) === */
+.relict-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  mix-blend-mode: lighten;
+  animation: rxi-logo-pulse 3.4s ease-in-out infinite;
+  transition: transform 0.3s ease;
+}
+.relict-logo-wrap:hover {
+  transform: scale(1.08);
+}
+.relict-logo-wrap img {
+  display: block !important;
+  object-fit: cover !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  filter: contrast(1.12);
+}
+.relict-logo-wrap.is-header img {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 8px !important;
+}
+.relict-logo-wrap.is-hero img {
+  width: 112px !important;
+  height: 112px !important;
+  border-radius: 16px !important;
+}
+@keyframes rxi-logo-pulse {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 6px rgba(37, 99, 235, 0.35)); }
+  50%      { filter: brightness(1.22) drop-shadow(0 0 16px rgba(96, 165, 250, 0.72)); }
+}
+
+/* === Netflix-Style Opening Intro === */
+#relict-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: radial-gradient(circle at center, #081229 0%, #03050a 56%, #000000 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  animation: rxi-fade-out 0.65s ease 2.45s forwards;
+}
+#relict-intro.rxi-hidden { display: none !important; }
+#relict-intro .rxi-aura {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.42) 0%, rgba(29, 78, 216, 0.14) 45%, transparent 72%);
+  opacity: 0;
+  transform: scale(0.6);
+  animation: rxi-aura-in 2.2s ease 0.45s forwards;
+  pointer-events: none;
+}
+#relict-intro .rxi-stage {
+  position: relative;
+  z-index: 3;
+  width: min(46vw, 220px);
+  will-change: transform, opacity, filter;
+  animation: rxi-zoom-rush 1.15s cubic-bezier(0.7, 0, 0.84, 0) 1.55s forwards;
+}
+#relict-intro .rxi-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+#relict-intro .rxi-stem {
+  clip-path: inset(100% 0 0 0);
+  opacity: 0;
+  animation: rxi-draw-up 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+}
+#relict-intro .rxi-bowl {
+  clip-path: inset(0 100% 0 0);
+  opacity: 0;
+  animation: rxi-draw-right 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
+}
+#relict-intro .rxi-leg {
+  clip-path: inset(0 0 100% 0);
+  opacity: 0;
+  animation: rxi-draw-down 0.50s cubic-bezier(0.22, 1, 0.36, 1) 0.70s forwards;
+}
+#relict-intro .rxi-sheen {
+  opacity: 0;
+  animation: rxi-sheen-move 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.08s forwards;
+}
+#relict-intro .rxi-streaks {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+#relict-intro .rxi-streak {
+  position: absolute;
+  top: -12%;
+  bottom: -12%;
+  opacity: 0;
+  transform: scaleX(0.1) translateX(0);
+  filter: blur(1px);
+  animation: rxi-streak-fly var(--dur, 0.85s) cubic-bezier(0.16, 1, 0.3, 1) var(--del, 1.72s) forwards;
+}
+#relict-intro .rxi-hint {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  color: rgba(148, 163, 184, 0.45);
+  font-size: 12px;
+  font-family: inherit;
+  letter-spacing: 0.4px;
+  pointer-events: none;
+}
+
+@keyframes rxi-draw-up {
+  0%   { clip-path: inset(100% 0 0 0); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+@keyframes rxi-draw-right {
+  0%   { clip-path: inset(0 100% 0 0); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+@keyframes rxi-draw-down {
+  0%   { clip-path: inset(0 0 100% 0); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+@keyframes rxi-sheen-move {
+  0%   { transform: skewX(-22deg) translateX(0px); opacity: 0; }
+  20%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: skewX(-22deg) translateX(520px); opacity: 0; }
+}
+@keyframes rxi-aura-in {
+  0%   { opacity: 0; transform: scale(0.6); }
+  50%  { opacity: 0.9; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(3.8); }
+}
+@keyframes rxi-zoom-rush {
+  0%   { transform: scale(1);    filter: drop-shadow(0 0 24px rgba(37, 99, 235, 0.45)); opacity: 1; }
+  18%  { transform: scale(0.95); filter: drop-shadow(0 0 42px rgba(59, 130, 246, 0.78)); opacity: 1; }
+  65%  { transform: scale(4.8);  filter: drop-shadow(0 0 85px rgba(96, 165, 250, 0.95)); opacity: 0.92; }
+  100% { transform: scale(18);   filter: drop-shadow(0 0 130px rgba(147, 197, 253, 1)); opacity: 0; }
+}
+@keyframes rxi-streak-fly {
+  0%   { opacity: 0; transform: scaleX(0.12) translateX(0); }
+  25%  { opacity: 0.95; }
+  100% { opacity: 0; transform: scaleX(2.8) translateX(var(--tx, 0px)); }
+}
+@keyframes rxi-fade-out {
+  0%   { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+</style>
+
 </head>
 <body>
+
+<div id="relict-intro" aria-hidden="true">
+  <div class="rxi-streaks" id="rxi-streaks"></div>
+  <div class="rxi-aura"></div>
+  <div class="rxi-stage">
+    <svg class="rxi-svg" viewBox="0 0 240 280" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="rxi-clip"><path d="M0,0 H240 V260 Q120,242 0,260 Z"/></clipPath>
+        <mask id="rxi-mask">
+          <g clip-path="url(#rxi-clip)" fill="#ffffff">
+            <path d="M70,20 H126 A79,79 0 0 1 126,178 H70 V134 H126 A35,35 0 0 0 126,64 H70 Z"/>
+            <rect x="30" y="20" width="44" height="250"/>
+            <polygon points="74,134 125,134 201,265 150,265"/>
+          </g>
+        </mask>
+        <linearGradient id="rxi-g1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1E40AF"/>
+          <stop offset="1" stop-color="#0F2978"/>
+        </linearGradient>
+        <linearGradient id="rxi-g2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#2563EB"/>
+          <stop offset="1" stop-color="#1D4ED8"/>
+        </linearGradient>
+        <linearGradient id="rxi-g3" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#2563EB"/>
+          <stop offset="0.65" stop-color="#3B82F6"/>
+          <stop offset="1" stop-color="#93C5FD"/>
+        </linearGradient>
+        <linearGradient id="rxi-sheen-g" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="rgba(255,255,255,0)"/>
+          <stop offset="0.5" stop-color="rgba(224,242,254,0.88)"/>
+          <stop offset="1" stop-color="rgba(255,255,255,0)"/>
+        </linearGradient>
+        <filter id="rxi-sh" x="-25%" y="-25%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#020617" flood-opacity="0.82"/>
+        </filter>
+      </defs>
+      <g clip-path="url(#rxi-clip)">
+        <path class="rxi-bowl" d="M70,20 H126 A79,79 0 0 1 126,178 H70 V134 H126 A35,35 0 0 0 126,64 H70 Z" fill="url(#rxi-g2)"/>
+        <rect class="rxi-stem" x="30" y="20" width="44" height="250" fill="url(#rxi-g1)" filter="url(#rxi-sh)"/>
+        <polygon class="rxi-leg" points="74,134 125,134 201,265 150,265" fill="url(#rxi-g3)" filter="url(#rxi-sh)"/>
+      </g>
+      <g mask="url(#rxi-mask)">
+        <rect class="rxi-sheen" x="-160" y="-40" width="110" height="360" fill="url(#rxi-sheen-g)"/>
+      </g>
+    </svg>
+  </div>
+  <div class="rxi-hint">اضغط للتخطي</div>
+</div>
+<script id="relict-intro-js">
+(function () {
+  var el = document.getElementById("relict-intro");
+  if (!el) return;
+  var force = location.search.indexOf("intro=1") !== -1;
+  var seen = false;
+  try { seen = sessionStorage.getItem("relict_intro_seen") === "1"; } catch (e) {}
+  if (seen && !force) {
+    el.classList.add("rxi-hidden");
+    el.remove();
+    return;
+  }
+  try { sessionStorage.setItem("relict_intro_seen", "1"); } catch (e) {}
+
+  var box = document.getElementById("rxi-streaks");
+  var colors = ["#0f2978","#1d4ed8","#2563eb","#3b82f6","#60a5fa","#93c5fd","#e0f2fe","#1e3a8a"];
+  if (box) {
+    for (var i = 0; i < 28; i++) {
+      var s = document.createElement("span");
+      s.className = "rxi-streak";
+      var pos = (i / 27) * 100;
+      var w = 3 + ((i * 19) % 16);
+      var c = colors[i % colors.length];
+      var dist = (pos - 50) * 11;
+      var del = 1.72 + ((i * 7) % 10) * 0.032;
+      var dur = 0.72 + ((i * 5) % 6) * 0.055;
+      s.style.left = pos + "%";
+      s.style.width = w + "px";
+      s.style.background = "linear-gradient(180deg, transparent 0%, " + c + " 28%, " + c + " 72%, transparent 100%)";
+      s.style.setProperty("--tx", dist + "px");
+      s.style.setProperty("--del", del.toFixed(3) + "s");
+      s.style.setProperty("--dur", dur.toFixed(3) + "s");
+      box.appendChild(s);
+    }
+  }
+
+  function closeIntro() {
+    if (!el || !el.parentNode) return;
+    el.style.transition = "opacity 0.25s ease";
+    el.style.opacity = "0";
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 260);
+  }
+  el.addEventListener("click", closeIntro);
+  setTimeout(function () { if (el.parentNode) el.remove(); }, 3250);
+})();
+</script>
+
     <div class="layout">
         <!-- بطاقة تسجيل الدخول -->
         <div class="card">
             <div>
                 <div class="header-center">
-                    <img src="{{ url_for('static', filename='favicon-circle.png') }}" alt="Logo" class="logo" onerror="this.style.display='none'">
+                    <span class="relict-logo-wrap is-hero"><img src="{{ url_for('static', filename='relict_logo.jpg') }}" alt="Relict TV" onerror="this.style.display='none'"></span>
                     <h1>تسجيل الدخول VIP</h1>
                     <p class="sub">أدخل بيانات اشتراكك للمشاهدة بجودة 1080p / 4K بدون إعلانات</p>
                 </div>
