@@ -133,6 +133,80 @@ def filter_movies(items):
 def pick_featured(items):
     return next((i for i in items if i.get("backdrop_path") and i.get("overview")), items[0] if items else None)
 
+# === PERSISTENT DEVICE HELPERS ===
+import hashlib as _dev_hashlib
+import hmac as _dev_hmac
+import re as _dev_re
+from flask import make_response as _dev_make_response
+
+DEVICE_COOKIE_NAME = "yc_device_token"
+DEVICE_COOKIE_MAX_AGE = 365 * 24 * 60 * 60  # سنة كاملة
+
+def _dev_sign_token(token):
+    key = str(app.secret_key or "yaman-cinema-device-key").encode("utf-8")
+    sig = _dev_hmac.new(key, token.encode("utf-8"), _dev_hashlib.sha256).hexdigest()
+    return f"{token}.{sig}"
+
+def _dev_read_cookie():
+    raw = request.cookies.get(DEVICE_COOKIE_NAME, "")
+    if "." not in raw:
+        return None
+    token, sig = raw.split(".", 1)
+    if not _dev_re.fullmatch(r"[0-9a-f]{48}", token):
+        return None
+    expected = _dev_sign_token(token).split(".", 1)[1]
+    if _dev_hmac.compare_digest(sig, expected):
+        return token
+    return None
+
+def _dev_set_cookie(resp, token):
+    xf_proto = request.headers.get("X-Forwarded-Proto", "").split(",")[0].strip().lower()
+    is_https = request.is_secure or xf_proto == "https"
+    resp.set_cookie(
+        DEVICE_COOKIE_NAME,
+        _dev_sign_token(token),
+        max_age=DEVICE_COOKIE_MAX_AGE,
+        httponly=True,
+        samesite="Lax",
+        secure=is_https,
+        path="/",
+    )
+    return resp
+
+def _dev_format_info(ua):
+    u = (ua or "").lower()
+    if "iphone" in u:
+        os_name = "iPhone"
+    elif "ipad" in u:
+        os_name = "iPad"
+    elif "android" in u:
+        os_name = "Android"
+    elif "windows" in u:
+        os_name = "Windows"
+    elif "mac os x" in u or "macintosh" in u:
+        os_name = "macOS"
+    elif "linux" in u:
+        os_name = "Linux"
+    else:
+        os_name = "Unknown OS"
+
+    if "edg/" in u or "edge/" in u:
+        browser = "Edge"
+    elif "brave" in u:
+        browser = "Brave"
+    elif "opr/" in u or "opera" in u:
+        browser = "Opera"
+    elif "chrome/" in u and "safari/" in u:
+        browser = "Chrome"
+    elif "firefox/" in u:
+        browser = "Firefox"
+    elif "safari/" in u:
+        browser = "Safari"
+    else:
+        browser = "Browser"
+
+    return f"{os_name} • {browser}"[:250]
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     next_url = request.args.get("next") or request.form.get("next") or "/"
@@ -145,60 +219,80 @@ def login():
         if not DATABASE_URL:
             error = "قاعدة البيانات غير مربوطة بعد."
         else:
-            conn = get_db()
-            cur = conn.cursor()
-            cur.execute("SELECT * FROM users WHERE LOWER(username) = LOWER(%s)", (username,))
-            user = cur.fetchone()
+            conn = None
+            cur = None
+            try:
+                conn = get_db()
+                cur = conn.cursor()
+                cur.execute("SELECT * FROM users WHERE LOWER(username) = LOWER(%s)", (username,))
+                user = cur.fetchone()
 
-            if not user or not check_password_hash(user["password_hash"], password):
-                error = "اسم المستخدم أو كلمة المرور غير صحيحة."
-            elif not user["is_active"]:
-                error = "تم تجميد هذا الاشتراك. تواصل مع الدعم."
-            elif user["expires_at"] < datetime.now(timezone.utc):
-                error = "انتهت صلاحية اشتراكك. يرجى تجديد الاشتراك."
-            else:
-                cur.execute(
-                    "SELECT * FROM user_devices WHERE user_id = %s ORDER BY last_seen ASC",
-                    (user["id"],)
-                )
-                devices = cur.fetchall()
-
-                if len(devices) >= user["max_devices"]:
-                    error = f"وصل هذا الحساب للحد الأقصى ({user['max_devices']} جهاز). تواصل مع الإدارة لتصفير الأجهزة."
+                if not user or not check_password_hash(user["password_hash"], password):
+                    error = "اسم المستخدم أو كلمة المرور غير صحيحة."
+                elif not user["is_active"]:
+                    error = "تم تجميد هذا الاشتراك. تواصل مع الدعم."
+                elif user["expires_at"] < datetime.now(timezone.utc):
+                    error = "انتهت صلاحية اشتراكك. يرجى تجديد الاشتراك."
                 else:
-                    token = secrets.token_hex(24)
-                    ua = request.headers.get("User-Agent", "Unknown")[:180]
+                    cur.execute("SELECT id FROM users WHERE id = %s FOR UPDATE", (user["id"],))
                     cur.execute(
-                        "INSERT INTO user_devices (user_id, device_token, device_info) VALUES (%s, %s, %s)",
-                        (user["id"], token, ua)
+                        "SELECT id, device_token FROM user_devices WHERE user_id = %s ORDER BY last_seen ASC",
+                        (user["id"],),
                     )
-                    conn.commit()
-                    session["user_id"] = user["id"]
-                    session["username"] = user["username"]
-                    session["device_token"] = token
-                    cur.close()
-                    conn.close()
-                    return redirect(next_url)
+                    devices = cur.fetchall()
 
-            cur.close()
-            conn.close()
+                    cookie_token = _dev_read_cookie()
+                    legacy_token = session.get("device_token") if session.get("user_id") == user["id"] else None
+                    candidate_token = cookie_token or legacy_token
+                    existing = next((d for d in devices if d["device_token"] == candidate_token), None) if candidate_token else None
+
+                    ua_label = _dev_format_info(request.headers.get("User-Agent", ""))
+
+                    if existing:
+                        token = existing["device_token"]
+                        cur.execute(
+                            "UPDATE user_devices SET last_seen = NOW(), device_info = %s WHERE id = %s",
+                            (ua_label, existing["id"]),
+                        )
+                        conn.commit()
+                    elif len(devices) >= user["max_devices"]:
+                        error = f"وصل هذا الحساب للحد الأقصى ({user['max_devices']} جهاز). تواصل مع الإدارة لتصفير الأجهزة."
+                        token = None
+                    else:
+                        token = cookie_token or secrets.token_hex(24)
+                        cur.execute(
+                            """
+                            INSERT INTO user_devices (user_id, device_token, device_info, last_seen)
+                            VALUES (%s, %s, %s, NOW())
+                            ON CONFLICT (user_id, device_token)
+                            DO UPDATE SET last_seen = NOW(), device_info = EXCLUDED.device_info
+                            """,
+                            (user["id"], token, ua_label),
+                        )
+                        conn.commit()
+
+                    if not error and token:
+                        session["user_id"] = user["id"]
+                        session["username"] = user["username"]
+                        session["device_token"] = token
+                        resp = _dev_make_response(redirect(next_url))
+                        return _dev_set_cookie(resp, token)
+            finally:
+                try:
+                    if cur:
+                        cur.close()
+                except Exception:
+                    pass
+                try:
+                    if conn:
+                        conn.close()
+                except Exception:
+                    pass
 
     return render_template("login.html", error=error, next_url=next_url)
 
 @app.route("/logout")
 def logout():
-    user_id = session.get("user_id")
-    token = session.get("device_token")
-    if user_id and token and DATABASE_URL:
-        try:
-            conn = get_db()
-            cur = conn.cursor()
-            cur.execute("DELETE FROM user_devices WHERE user_id = %s AND device_token = %s", (user_id, token))
-            conn.commit()
-            cur.close()
-            conn.close()
-        except Exception:
-            pass
     session.clear()
     return redirect("/")
 
