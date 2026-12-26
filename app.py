@@ -658,6 +658,269 @@ def _guard_live_routes():
             from flask import jsonify
             return jsonify({"ok": False, "disabled": True, "matches": [], "channels": []}), 404
 
+
+# === RELICT DISCOVERY API START ===
+import json as _rx_json
+import os as _rx_os
+import time as _rx_time
+import urllib.parse as _rx_urlparse
+import urllib.request as _rx_urlreq
+from flask import jsonify as _rx_jsonify, request as _rx_request
+
+_RX_AUTH_MODE = "key"
+def _rx_get_cred():
+    return str(globals().get('API_KEY', "") or "")
+
+_rx_cache = {}
+_RX_CACHE_TTL = 21600
+
+_RX_TV_GENRE_MAP = {
+    "28": "10759",   # Action -> Action & Adventure
+    "12": "10759",   # Adventure -> Action & Adventure
+    "878": "10765",  # Sci-Fi -> Sci-Fi & Fantasy
+    "14": "10765",   # Fantasy -> Sci-Fi & Fantasy
+    "10752": "10768" # War -> War & Politics
+}
+
+_RX_FEATURED_ACTORS = [
+    {"ar": "جينا أورتيغا", "en": "Jenna Ortega"},
+    {"ar": "براد بيت", "en": "Brad Pitt"},
+    {"ar": "أنجلينا جولي", "en": "Angelina Jolie"},
+    {"ar": "ليوناردو دي كابريو", "en": "Leonardo DiCaprio"},
+    {"ar": "توم كروز", "en": "Tom Cruise"},
+    {"ar": "جوني ديب", "en": "Johnny Depp"},
+    {"ar": "سكارليت جوهانسون", "en": "Scarlett Johansson"},
+    {"ar": "كيليان مورفي", "en": "Cillian Murphy"},
+    {"ar": "زيندايا", "en": "Zendaya"},
+    {"ar": "روبرت داوني جونيور", "en": "Robert Downey Jr."},
+    {"ar": "ريان غوسلينغ", "en": "Ryan Gosling"},
+    {"ar": "كيانو ريفز", "en": "Keanu Reeves"},
+    {"ar": "مارغو روبي", "en": "Margot Robbie"},
+    {"ar": "توم هولاند", "en": "Tom Holland"},
+    {"ar": "إيما ستون", "en": "Emma Stone"},
+    {"ar": "دواين جونسون", "en": "Dwayne Johnson"},
+    {"ar": "جيسون ستاثام", "en": "Jason Statham"},
+    {"ar": "ويل سميث", "en": "Will Smith"},
+    {"ar": "آنا دي أرماس", "en": "Ana de Armas"},
+    {"ar": "تيموثي شالاميه", "en": "Timothée Chalamet"},
+    {"ar": "سيدني سويني", "en": "Sydney Sweeney"},
+    {"ar": "مات ديمون", "en": "Matt Damon"},
+    {"ar": "دينزل واشنطن", "en": "Denzel Washington"},
+    {"ar": "بيدرو باسكال", "en": "Pedro Pascal"},
+]
+
+def _rx_tmdb_get(path, params=None):
+    params = dict(params or {})
+    cred = _rx_get_cred().strip()
+    if not cred:
+        return None
+    mode = _RX_AUTH_MODE
+    if mode == "auto":
+        mode = "bearer" if cred.startswith("eyJ") else "key"
+    headers = {"Accept": "application/json", "User-Agent": "RelictTV/1.0"}
+    if mode == "bearer":
+        headers["Authorization"] = f"Bearer {cred}"
+    else:
+        params["api_key"] = cred
+    qs = _rx_urlparse.urlencode({k: v for k, v in params.items() if v is not None and v != ""})
+    url = f"https://api.themoviedb.org/3{path}?{qs}"
+    cache_key = f"{path}?{_rx_urlparse.urlencode(sorted((k, str(v)) for k, v in params.items() if k != 'api_key'))}"
+    hit = _rx_cache.get(cache_key)
+    now = _rx_time.time()
+    if hit and (now - hit[0]) < _RX_CACHE_TTL:
+        return hit[1]
+    try:
+        req = _rx_urlreq.Request(url, headers=headers)
+        with _rx_urlreq.urlopen(req, timeout=9) as resp:
+            data = _rx_json.loads(resp.read().decode("utf-8"))
+        _rx_cache[cache_key] = (now, data)
+        return data
+    except Exception:
+        return None
+
+def _rx_norm_item(raw, default_type="movie"):
+    if not raw:
+        return None
+    mt = raw.get("media_type") or default_type
+    if mt not in ("movie", "tv"):
+        return None
+    poster = raw.get("poster_path") or ""
+    if not poster:
+        return None
+    title = (raw.get("title") if mt == "movie" else raw.get("name")) or raw.get("original_title") or raw.get("original_name") or ""
+    date_str = (raw.get("release_date") if mt == "movie" else raw.get("first_air_date")) or ""
+    return {
+        "id": raw.get("id"),
+        "media_type": mt,
+        "title": title,
+        "year": date_str[:4] if date_str else "",
+        "rating": round(float(raw.get("vote_average") or 0), 1),
+        "popularity": float(raw.get("popularity") or 0),
+        "vote_count": int(raw.get("vote_count") or 0),
+        "poster": f"https://image.tmdb.org/t/p/w500{poster}",
+        "genre_ids": raw.get("genre_ids") or [],
+    }
+
+@app.route("/api/relict/discover")
+def _rx_api_discover():
+    kind = (_rx_request.args.get("type") or "movie").strip().lower()
+    genre = (_rx_request.args.get("genre") or "").strip()
+    year = (_rx_request.args.get("year") or "").strip()
+    decade = (_rx_request.args.get("decade") or "").strip()
+    sort = (_rx_request.args.get("sort") or "popularity.desc").strip()
+    if sort not in ("popularity.desc", "vote_average.desc", "release_date.desc"):
+        sort = "popularity.desc"
+    try:
+        page = max(1, min(25, int(_rx_request.args.get("page") or 1)))
+    except Exception:
+        page = 1
+
+    is_tv = kind in ("tv", "series", "anime")
+    endpoint = "/discover/tv" if is_tv else "/discover/movie"
+    params = {"language": "ar-SA", "page": page, "include_adult": "false"}
+
+    if sort == "release_date.desc":
+        params["sort_by"] = "first_air_date.desc" if is_tv else "primary_release_date.desc"
+        params["vote_count.gte"] = "15"
+    elif sort == "vote_average.desc":
+        params["sort_by"] = "vote_average.desc"
+        params["vote_count.gte"] = "120"
+    else:
+        params["sort_by"] = "popularity.desc"
+
+    g_list = []
+    if kind == "anime":
+        g_list.append("16")
+        params["with_original_language"] = "ja"
+    if genre:
+        mapped = _RX_TV_GENRE_MAP.get(genre, genre) if is_tv else genre
+        if mapped not in g_list:
+            g_list.append(mapped)
+    if g_list:
+        params["with_genres"] = ",".join(g_list)
+
+    if year and year.isdigit() and len(year) == 4:
+        if is_tv:
+            params["first_air_date_year"] = year
+        else:
+            params["primary_release_year"] = year
+    elif decade and decade.isdigit() and len(decade) == 4:
+        y0 = int(decade)
+        y1 = y0 + 9
+        if is_tv:
+            params["first_air_date.gte"] = f"{y0}-01-01"
+            params["first_air_date.lte"] = f"{y1}-12-31"
+        else:
+            params["primary_release_date.gte"] = f"{y0}-01-01"
+            params["primary_release_date.lte"] = f"{y1}-12-31"
+
+    data = _rx_tmdb_get(endpoint, params)
+    if not data:
+        return _rx_jsonify({"ok": False, "items": [], "page": page, "total_pages": 1, "error": "tmdb_unavailable"}), 200
+
+    items = []
+    for r in (data.get("results") or []):
+        n = _rx_norm_item(r, "tv" if is_tv else "movie")
+        if n:
+            if kind == "anime":
+                n["is_anime"] = True
+            items.append(n)
+
+    return _rx_jsonify({
+        "ok": True,
+        "items": items,
+        "page": data.get("page", page),
+        "total_pages": min(int(data.get("total_pages", 1) or 1), 25),
+    })
+
+@app.route("/api/relict/actors")
+def _rx_api_actors():
+    q = (_rx_request.args.get("q") or "").strip()
+    if q:
+        data = _rx_tmdb_get("/search/person", {"query": q, "language": "ar-SA", "include_adult": "false", "page": 1})
+        results = []
+        for p in ((data or {}).get("results") or [])[:16]:
+            prof = p.get("profile_path")
+            results.append({
+                "id": p.get("id"),
+                "name": p.get("name") or "",
+                "profile": f"https://image.tmdb.org/t/p/w185{prof}" if prof else "",
+                "dept": p.get("known_for_department") or "Acting",
+            })
+        return _rx_jsonify({"ok": True, "actors": results})
+
+    ck = "__rx_featured_actors_v1__"
+    hit = _rx_cache.get(ck)
+    now = _rx_time.time()
+    if hit and (now - hit[0]) < 86400:
+        return _rx_jsonify({"ok": True, "actors": hit[1]})
+
+    out = []
+    for a in _RX_FEATURED_ACTORS:
+        d = _rx_tmdb_get("/search/person", {"query": a["en"], "language": "en-US", "include_adult": "false", "page": 1})
+        rows = (d or {}).get("results") or []
+        best = rows[0] if rows else None
+        if best:
+            prof = best.get("profile_path")
+            out.append({
+                "id": best.get("id"),
+                "name": a["ar"],
+                "en": a["en"],
+                "profile": f"https://image.tmdb.org/t/p/w185{prof}" if prof else "",
+            })
+    if out:
+        _rx_cache[ck] = (now, out)
+    return _rx_jsonify({"ok": True, "actors": out})
+
+@app.route("/api/relict/actor")
+def _rx_api_actor():
+    pid = (_rx_request.args.get("id") or "").strip()
+    name_label = (_rx_request.args.get("name") or "").strip()
+    if not pid.isdigit():
+        return _rx_jsonify({"ok": False, "error": "invalid_id"}), 400
+
+    info = _rx_tmdb_get(f"/person/{pid}", {"language": "ar-SA"}) or {}
+    creds = _rx_tmdb_get(f"/person/{pid}/combined_credits", {"language": "ar-SA"}) or {}
+    cast = creds.get("cast") or []
+    seen = set()
+    movies = []
+    tv = []
+    for raw in cast:
+        mt = raw.get("media_type")
+        cid = raw.get("id")
+        if mt not in ("movie", "tv") or not cid:
+            continue
+        key = (mt, cid)
+        if key in seen:
+            continue
+        gids = set(raw.get("genre_ids") or [])
+        if mt == "tv" and gids.intersection({10767, 10763, 10764}):
+            continue
+        norm = _rx_norm_item(raw, mt)
+        if not norm:
+            continue
+        seen.add(key)
+        if mt == "movie":
+            movies.append(norm)
+        else:
+            tv.append(norm)
+
+    movies.sort(key=lambda x: (x["popularity"] * 0.7 + x["vote_count"] * 0.02), reverse=True)
+    tv.sort(key=lambda x: (x["popularity"] * 0.7 + x["vote_count"] * 0.02), reverse=True)
+
+    prof = info.get("profile_path")
+    return _rx_jsonify({
+        "ok": True,
+        "actor": {
+            "id": int(pid),
+            "name": name_label or info.get("name") or "",
+            "profile": f"https://image.tmdb.org/t/p/w185{prof}" if prof else "",
+        },
+        "movies": movies[:40],
+        "tv": tv[:40],
+    })
+# === RELICT DISCOVERY API END ===
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
