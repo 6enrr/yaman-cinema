@@ -194,40 +194,105 @@
     </style>
 
 <style id="relict-fx-css">
-/* === Animated Logo (Header & Login) === */
+/* === Animated Logo v2 (Box-Free SVG Netflix R) === */
 .relict-logo-wrap {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  mix-blend-mode: lighten;
-  animation: rxi-logo-pulse 3.4s ease-in-out infinite;
-  transition: transform 0.3s ease;
-}
-.relict-logo-wrap:hover {
-  transform: scale(1.08);
-}
-.relict-logo-wrap img {
-  display: block !important;
-  object-fit: cover !important;
+  background: transparent !important;
   border: none !important;
   box-shadow: none !important;
+  filter: none !important;
+  mix-blend-mode: normal !important;
+  animation: none !important;
+  padding: 0 !important;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.relict-logo-wrap:hover {
+  transform: scale(1.06);
+}
+.relict-logo-wrap .rxl-svg {
+  display: block !important;
+  width: auto !important;
+  overflow: hidden;
   background: transparent !important;
-  filter: contrast(1.12);
 }
-.relict-logo-wrap.is-header img {
-  width: 44px !important;
-  height: 44px !important;
-  border-radius: 8px !important;
+.relict-logo-wrap.is-header .rxl-svg {
+  height: 36px !important;
 }
-.relict-logo-wrap.is-hero img {
-  width: 112px !important;
-  height: 112px !important;
-  border-radius: 16px !important;
+.relict-logo-wrap.is-hero .rxl-svg {
+  height: 108px !important;
 }
-@keyframes rxi-logo-pulse {
-  0%, 100% { filter: brightness(1) drop-shadow(0 0 6px rgba(37, 99, 235, 0.35)); }
-  50%      { filter: brightness(1.22) drop-shadow(0 0 16px rgba(96, 165, 250, 0.72)); }
+
+/* Continuous subtle Netflix-style ribbon spectrum strictly inside the R */
+.relict-logo-wrap .rxl-stripes {
+  transform: translateX(-160px);
+  opacity: 0;
+  animation: rxl-stripes-loop 4.6s cubic-bezier(0.22, 1, 0.36, 1) 1.2s infinite;
+}
+.relict-logo-wrap .rxl-sheen {
+  transform: skewX(-22deg) translateX(0px);
+  opacity: 0;
+  animation: rxl-sheen-loop 4.6s cubic-bezier(0.22, 1, 0.36, 1) 1.2s infinite;
+}
+
+/* Hover replay: crisp Netflix ribbon fold + flash right on the R */
+.relict-logo-wrap.rxl-play .rxl-stem-draw {
+  animation: rxl-fold-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+}
+.relict-logo-wrap.rxl-play .rxl-bowl-draw {
+  animation: rxl-fold-right 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+.relict-logo-wrap.rxl-play .rxl-leg-draw {
+  animation: rxl-fold-down 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+}
+.relict-logo-wrap.rxl-play .rxl-stripes {
+  animation: rxl-stripes-burst 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
+}
+.relict-logo-wrap.rxl-play .rxl-sheen {
+  animation: rxl-sheen-burst 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
+}
+
+@keyframes rxl-stripes-loop {
+  0%, 56%   { transform: translateX(-160px); opacity: 0; }
+  62%       { opacity: 0.85; }
+  78%       { opacity: 0.85; }
+  84%, 100% { transform: translateX(235px); opacity: 0; }
+}
+@keyframes rxl-sheen-loop {
+  0%, 60%   { transform: skewX(-22deg) translateX(0px); opacity: 0; }
+  68%       { opacity: 0.9; }
+  82%       { opacity: 0.9; }
+  88%, 100% { transform: skewX(-22deg) translateX(500px); opacity: 0; }
+}
+@keyframes rxl-fold-up {
+  0%   { clip-path: inset(100% 0 0 0); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+@keyframes rxl-fold-right {
+  0%   { clip-path: inset(0 100% 0 0); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+@keyframes rxl-fold-down {
+  0%   { clip-path: inset(0 0 100% 0); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+@keyframes rxl-stripes-burst {
+  0%   { transform: translateX(-160px); opacity: 0; }
+  20%  { opacity: 0.92; }
+  82%  { opacity: 0.92; }
+  100% { transform: translateX(235px); opacity: 0; }
+}
+@keyframes rxl-sheen-burst {
+  0%   { transform: skewX(-22deg) translateX(0px); opacity: 0; }
+  20%  { opacity: 0.95; }
+  85%  { opacity: 0.95; }
+  100% { transform: skewX(-22deg) translateX(500px); opacity: 0; }
 }
 
 /* === Netflix-Style Opening Intro === */
@@ -462,7 +527,68 @@
         <div class="card">
             <div>
                 <div class="header-center">
-                    <span class="relict-logo-wrap is-hero"><img src="{{ url_for('static', filename='relict_logo.jpg') }}" alt="Relict TV" onerror="this.style.display='none'"></span>
+                    <span class="relict-logo-wrap is-hero"><svg class="rxl-svg" viewBox="26 16 183 246" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Relict TV">
+  <defs>
+    <clipPath id="rxl-clip"><path d="M0,0 H240 V260 Q120,242 0,260 Z"/></clipPath>
+    <mask id="rxl-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="280">
+      <g clip-path="url(#rxl-clip)" fill="#ffffff">
+        <path d="M70,20 H126 A79,79 0 0 1 126,178 H70 V134 H126 A35,35 0 0 0 126,64 H70 Z"/>
+        <rect x="30" y="20" width="44" height="250"/>
+        <polygon points="74,134 125,134 201,265 150,265"/>
+      </g>
+    </mask>
+    <linearGradient id="rxl-g1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E40AF"/>
+      <stop offset="1" stop-color="#0F2978"/>
+    </linearGradient>
+    <linearGradient id="rxl-g2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="rxl-g3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="0.65" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#60A5FA"/>
+    </linearGradient>
+    <linearGradient id="rxl-sheen-g" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="rgba(255,255,255,0)"/>
+      <stop offset="0.5" stop-color="rgba(224,242,254,0.85)"/>
+      <stop offset="1" stop-color="rgba(255,255,255,0)"/>
+    </linearGradient>
+    <filter id="rxl-sh-stem" x="-30%" y="-20%" width="180%" height="140%">
+      <feDropShadow dx="4" dy="0" stdDeviation="4" flood-color="#020617" flood-opacity="0.88"/>
+    </filter>
+    <filter id="rxl-sh-leg" x="-40%" y="-30%" width="180%" height="160%">
+      <feDropShadow dx="-2" dy="-3" stdDeviation="4.5" flood-color="#020617" flood-opacity="0.88"/>
+    </filter>
+  </defs>
+  <g mask="url(#rxl-mask)">
+    <g>
+      <path class="rxl-bowl-draw" d="M70,20 H126 A79,79 0 0 1 126,178 H70 V134 H126 A35,35 0 0 0 126,64 H70 Z" fill="url(#rxl-g2)"/>
+    </g>
+    <g filter="url(#rxl-sh-stem)">
+      <rect class="rxl-stem-draw" x="30" y="20" width="44" height="250" fill="url(#rxl-g1)"/>
+    </g>
+    <g filter="url(#rxl-sh-leg)">
+      <polygon class="rxl-leg-draw" points="74,134 125,134 201,265 150,265" fill="url(#rxl-g3)"/>
+    </g>
+    <g class="rxl-stripes">
+      <rect x="0" y="0" width="14" height="280" fill="#0F2978" opacity="0.65"/>
+      <rect x="14" y="0" width="8" height="280" fill="#1D4ED8"/>
+      <rect x="22" y="0" width="16" height="280" fill="#3B82F6"/>
+      <rect x="38" y="0" width="6" height="280" fill="#E0F2FE"/>
+      <rect x="44" y="0" width="12" height="280" fill="#60A5FA"/>
+      <rect x="56" y="0" width="18" height="280" fill="#1E3A8A" opacity="0.6"/>
+      <rect x="74" y="0" width="7" height="280" fill="#93C5FD"/>
+      <rect x="81" y="0" width="14" height="280" fill="#2563EB"/>
+      <rect x="95" y="0" width="5" height="280" fill="#FFFFFF" opacity="0.9"/>
+      <rect x="100" y="0" width="11" height="280" fill="#60A5FA"/>
+      <rect x="111" y="0" width="9" height="280" fill="#1D4ED8"/>
+      <rect x="120" y="0" width="16" height="280" fill="#3B82F6" opacity="0.65"/>
+    </g>
+    <rect class="rxl-sheen" x="-160" y="-20" width="95" height="320" fill="url(#rxl-sheen-g)"/>
+  </g>
+</svg></span>
                     <h1>تسجيل الدخول VIP</h1>
                     <p class="sub">أدخل بيانات اشتراكك للمشاهدة بجودة 1080p / 4K بدون إعلانات</p>
                 </div>
@@ -577,5 +703,16 @@
             });
         }
     </script>
+<script id="relict-logo-js">
+(function () {
+  document.querySelectorAll(".relict-logo-wrap").forEach(function (el) {
+    el.addEventListener("mouseenter", function () {
+      if (el.classList.contains("rxl-play")) return;
+      el.classList.add("rxl-play");
+      setTimeout(function () { el.classList.remove("rxl-play"); }, 1060);
+    });
+  });
+})();
+</script>
 </body>
 </html>
