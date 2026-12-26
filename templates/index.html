@@ -1,6 +1,62 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<style id="relict-intro-guard-css">
+html.rxi-skip-home #relict-intro {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+html.rxi-skip-home,
+html.rxi-skip-home body {
+  overflow: auto !important;
+  height: auto !important;
+  touch-action: auto !important;
+}
+</style>
+<script id="relict-intro-guard">
+(function () {
+  try {
+    var navType = "navigate";
+    if (window.performance && performance.getEntriesByType) {
+      var entries = performance.getEntriesByType("navigation");
+      if (entries && entries.length && entries[0].type) navType = entries[0].type;
+    } else if (window.performance && performance.navigation) {
+      if (performance.navigation.type === 1) navType = "reload";
+      else if (performance.navigation.type === 2) navType = "back_forward";
+    }
+
+    var isReload = (navType === "reload");
+    var isBackForward = (navType === "back_forward");
+
+    var internalTs = Number(sessionStorage.getItem("rxi_internal_ts") || "0");
+    var recentInternal = internalTs > 0 && (Date.now() - internalTs) < 8000;
+    if (internalTs > 0) sessionStorage.removeItem("rxi_internal_ts");
+
+    var sameOrigin = false;
+    if (document.referrer) {
+      try {
+        sameOrigin = (new URL(document.referrer).origin === window.location.origin);
+      } catch (e) {}
+    }
+    var visited = (sessionStorage.getItem("rxi_visited") === "1");
+
+    var skip = !isReload && (isBackForward || recentInternal || (sameOrigin && visited));
+    window.__RXI_SKIP_INTRO__ = skip;
+
+    if (skip) {
+      document.documentElement.classList.add("rxi-skip-home");
+      document.documentElement.classList.remove("rxi-lock");
+    } else {
+      document.documentElement.classList.remove("rxi-skip-home");
+      sessionStorage.setItem("rxi_visited", "1");
+    }
+  } catch (e) {
+    window.__RXI_SKIP_INTRO__ = false;
+  }
+})();
+</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Relict TV</title>
@@ -939,12 +995,12 @@ body.rxi-lock {
 }
 
 </style>
-
 <style id="relict-player-fx-css">
 .rxi-player-overlay {
-  position: fixed;
+  position: absolute;
   overflow: hidden;
-  z-index: 2147483000;
+  container-type: size;
+  z-index: 10;
   isolation: isolate;
   pointer-events: auto;
   user-select: none;
@@ -954,13 +1010,17 @@ body.rxi-lock {
   opacity: 1;
   transition: opacity 0.35s ease;
 }
+.rxi-player-overlay.rxi-p-fixed {
+  position: fixed;
+  z-index: 100;
+}
 .rxi-player-overlay.rxi-p-closing {
   opacity: 0 !important;
   pointer-events: none !important;
 }
 .rxi-player-overlay.rxi-p-waiting {
   background: radial-gradient(circle at 50% 48%, #081845 0%, #020617 72%, #000208 100%);
-  cursor: pointer;
+  cursor: default;
 }
 .rxi-player-overlay .rxi-p-scaler {
   position: absolute;
@@ -991,14 +1051,14 @@ body.rxi-lock {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(10px, 4%, 22px);
+  gap: clamp(10px, 4cqh, 22px);
   direction: rtl;
   padding: 12px;
   text-align: center;
 }
 .rxi-player-overlay .rxi-p-brand {
   font-family: inherit;
-  font-size: clamp(18px, 6cqh, 42px);
+  font-size: clamp(18px, 6.5cqh, 42px);
   font-weight: 800;
   letter-spacing: 0.8px;
   color: #f8fafc;
@@ -1007,21 +1067,22 @@ body.rxi-lock {
 }
 .rxi-player-overlay .rxi-p-btn {
   appearance: none;
-  border: 1px solid rgba(96, 165, 250, 0.72);
+  border: 1px solid rgba(96, 165, 250, 0.78);
   background: rgba(37, 99, 235, 0.28);
   color: #e0f2fe;
   font-family: inherit;
-  font-size: clamp(12px, 3.2cqh, 16px);
+  font-size: clamp(12px, 3.4cqh, 16px);
   font-weight: 700;
-  padding: clamp(8px, 2.2cqh, 13px) clamp(18px, 5cqh, 34px);
+  padding: clamp(8px, 2.3cqh, 13px) clamp(18px, 5cqh, 34px);
   border-radius: 999px;
   cursor: pointer;
   backdrop-filter: blur(8px);
   box-shadow: 0 0 22px rgba(37, 99, 235, 0.44);
-  transition: transform 0.2s ease, background 0.2s ease;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 .rxi-player-overlay .rxi-p-btn:hover {
-  background: rgba(37, 99, 235, 0.50);
+  background: rgba(37, 99, 235, 0.52);
+  box-shadow: 0 0 32px rgba(96, 165, 250, 0.72);
   transform: scale(1.05);
 }
 .rxi-player-overlay .rxi-p-inner .relict-logo-wrap {
@@ -1541,6 +1602,12 @@ body.rxi-lock {
   // === Every-Refresh Sound Intro (No sessionStorage / No Skip / Auto-skip gate if allowed) ===
   var el = document.getElementById("relict-intro");
   if (!el) return;
+  if (window.__RXI_SKIP_INTRO__) {
+    document.documentElement.classList.remove("rxi-lock");
+    if (document.body) document.body.classList.remove("rxi-lock");
+    el.remove();
+    return;
+  }
 
   var box = document.getElementById("rxi-streaks");
   var colors = ["#0f2978","#1d4ed8","#2563eb","#3b82f6","#60a5fa","#93c5fd","#e0f2fe","#1e3a8a"];
@@ -1940,6 +2007,45 @@ function relictCopyDiscord(el) {
   if (window.__RELICT_PLAYER_INTRO_INIT__) return;
   window.__RELICT_PLAYER_INTRO_INIT__ = true;
 
+  // Track internal clicks (e.g. Relict TV logo back to homepage, nav links) so homepage intro never replays on return
+  document.addEventListener("click", function (e) {
+    try {
+      var t = e.target;
+      if (!t || !t.closest || t.closest(".rxi-player-overlay")) return;
+      var a = t.closest("a[href]");
+      if (a) {
+        var href = a.getAttribute("href") || "";
+        if (!href || href.charAt(0) === "#" || a.target === "_blank") return;
+        var u = new URL(a.href, window.location.href);
+        if (u.origin === window.location.origin) {
+          sessionStorage.setItem("rxi_internal_ts", String(Date.now()));
+        }
+        return;
+      }
+      var btn = t.closest("[onclick], .logo, .brand, [class*='logo'], [class*='brand']");
+      if (btn) {
+        var oc = btn.getAttribute("onclick") || "";
+        var cls = (btn.className || "").toString();
+        if (/location|history\.back|href/i.test(oc) || /logo|brand/i.test(cls)) {
+          sessionStorage.setItem("rxi_internal_ts", String(Date.now()));
+        }
+      }
+    } catch (err) {}
+  }, true);
+
+  // Ensure bfcache back navigation never leaves homepage stuck behind intro overlay
+  window.addEventListener("pageshow", function (ev) {
+    if (ev.persisted) {
+      var hi = document.getElementById("relict-intro");
+      if (hi) {
+        document.documentElement.classList.add("rxi-skip-home");
+        document.documentElement.classList.remove("rxi-lock");
+        if (document.body) document.body.classList.remove("rxi-lock");
+        hi.remove();
+      }
+    }
+  });
+
   var INNER_HTML = "\n  \n  <div class=\"rxi-streaks rxi-p-streaks\"><\/div>\n  <div class=\"rxi-aura\"><\/div>\n  <div class=\"rxi-stage\">\n    <svg class=\"rxi-svg\" viewBox=\"0 0 240 280\" xmlns=\"http://www.w3.org/2000/svg\">\n      <defs>\n        <clipPath><path d=\"M0,0 H240 V260 Q120,242 0,260 Z\"/><\/clipPath>\n        <mask>\n          <g clip-path=\"url(#rxi-clip)\" fill=\"#ffffff\">\n            <path d=\"M70,20 H126 A79,79 0 0 1 126,178 H70 V134 H126 A35,35 0 0 0 126,64 H70 Z\"/>\n            <rect x=\"30\" y=\"20\" width=\"44\" height=\"250\"/>\n            <polygon points=\"74,134 125,134 201,265 150,265\"/>\n          <\/g>\n        <\/mask>\n        <linearGradient x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n          <stop offset=\"0\" stop-color=\"#1E40AF\"/>\n          <stop offset=\"1\" stop-color=\"#0F2978\"/>\n        <\/linearGradient>\n        <linearGradient x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n          <stop offset=\"0\" stop-color=\"#2563EB\"/>\n          <stop offset=\"1\" stop-color=\"#1D4ED8\"/>\n        <\/linearGradient>\n        <linearGradient x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n          <stop offset=\"0\" stop-color=\"#2563EB\"/>\n          <stop offset=\"0.65\" stop-color=\"#3B82F6\"/>\n          <stop offset=\"1\" stop-color=\"#93C5FD\"/>\n        <\/linearGradient>\n        <linearGradient x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n          <stop offset=\"0\" stop-color=\"rgba(255,255,255,0)\"/>\n          <stop offset=\"0.5\" stop-color=\"rgba(224,242,254,0.88)\"/>\n          <stop offset=\"1\" stop-color=\"rgba(255,255,255,0)\"/>\n        <\/linearGradient>\n        <filter x=\"-25%\" y=\"-25%\" width=\"160%\" height=\"160%\">\n          <feDropShadow dx=\"0\" dy=\"2\" stdDeviation=\"6\" flood-color=\"#020617\" flood-opacity=\"0.82\"/>\n        <\/filter>\n      <\/defs>\n      <g clip-path=\"url(#rxi-clip)\">\n        <path class=\"rxi-bowl\" d=\"M70,20 H126 A79,79 0 0 1 126,178 H70 V134 H126 A35,35 0 0 0 126,64 H70 Z\" fill=\"url(#rxi-g2)\"/>\n        <rect class=\"rxi-stem\" x=\"30\" y=\"20\" width=\"44\" height=\"250\" fill=\"url(#rxi-g1)\" filter=\"url(#rxi-sh)\"/>\n        <polygon class=\"rxi-leg\" points=\"74,134 125,134 201,265 150,265\" fill=\"url(#rxi-g3)\" filter=\"url(#rxi-sh)\"/>\n      <\/g>\n      <g mask=\"url(#rxi-mask)\">\n        <rect class=\"rxi-sheen\" x=\"-160\" y=\"-40\" width=\"110\" height=\"360\" fill=\"url(#rxi-sheen-g)\"/>\n      <\/g>\n    <\/svg>\n  <\/div>\n";
   var AudioCtx = window.AudioContext || window.webkitAudioContext;
   var pCtx = null;
@@ -2017,7 +2123,7 @@ function relictCopyDiscord(el) {
     osc2.stop(start + dur + 0.05);
   }
 
-  function playIntroSound(mode) {
+  function playIntroSound() {
     try {
       var c = ensureAudio();
       if (!c) return false;
@@ -2053,24 +2159,6 @@ function relictCopyDiscord(el) {
       var bus = c.createGain();
       bus.connect(dry);
       bus.connect(wet);
-
-      if (mode === "chime") {
-        var subC = c.createOscillator();
-        var subCG = c.createGain();
-        subC.type = "sine";
-        subC.frequency.setValueAtTime(146.83, t);
-        subCG.gain.setValueAtTime(0.0001, t);
-        subCG.gain.exponentialRampToValueAtTime(0.18, t + 0.04);
-        subCG.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-        subC.connect(subCG);
-        subCG.connect(bus);
-        subC.start(t);
-        subC.stop(t + 1.0);
-        playGlassNote(bus, 440.00, t + 0.02, 0.95, 0.16);
-        playGlassNote(bus, 587.33, t + 0.14, 1.05, 0.18);
-        playGlassNote(bus, 659.25, t + 0.28, 1.35, 0.17);
-        return c.state === "running";
-      }
 
       var sub = c.createOscillator();
       var subG = c.createGain();
@@ -2167,7 +2255,7 @@ function relictCopyDiscord(el) {
       wr.start(t + 1.52);
       wr.stop(t + 2.86);
 
-      return c.state === "running";
+      return true;
     } catch (e) {
       return false;
     }
@@ -2232,13 +2320,21 @@ function relictCopyDiscord(el) {
     destroyOverlay(target);
     opts = opts || {};
 
+    var parentEl = target.parentElement;
+    var useFixed = (!parentEl || parentEl === document.body || parentEl === document.documentElement);
+    var host = useFixed ? document.body : parentEl;
+    if (!useFixed && getComputedStyle(host).position === "static") {
+      host.style.position = "relative";
+    }
+
     var ov = document.createElement("div");
-    ov.className = "rxi-player-overlay" + (opts.waitGate ? " rxi-p-waiting" : "");
+    ov.className = "rxi-player-overlay" + (useFixed ? " rxi-p-fixed" : "") + (opts.waitGate ? " rxi-p-waiting" : "");
     ov.setAttribute("aria-hidden", "true");
 
     var gate = document.createElement("div");
     gate.className = "rxi-p-gate";
     gate.innerHTML = '<div class="rxi-p-brand">Relict TV</div><button type="button" class="rxi-p-btn">▶ تشغيل</button>';
+    var playBtn = gate.querySelector(".rxi-p-btn");
 
     var scaler = document.createElement("div");
     scaler.className = "rxi-p-scaler";
@@ -2249,17 +2345,12 @@ function relictCopyDiscord(el) {
 
     ov.appendChild(scaler);
     ov.appendChild(gate);
-
-    var parentHost = document.fullscreenElement && document.fullscreenElement !== target
-      ? document.fullscreenElement
-      : document.body;
-    parentHost.appendChild(ov);
+    host.appendChild(ov);
 
     var rafId = null;
     var alive = true;
     var launched = false;
-    var audioStarted = false;
-    var startTime = 0;
+    var finished = false;
     var timers = [];
 
     function later(fn, ms) {
@@ -2270,30 +2361,42 @@ function relictCopyDiscord(el) {
 
     function syncPosition() {
       if (!alive) return;
-      var host = document.fullscreenElement && document.fullscreenElement !== target
-        ? document.fullscreenElement
-        : document.body;
-      if (ov.parentNode !== host) host.appendChild(ov);
-
       if (!document.body.contains(target)) {
         cleanup();
         return;
       }
+
       var r = getExactRect(target);
       if (r.width < 4 || r.height < 4) {
         ov.style.visibility = "hidden";
       } else {
         ov.style.visibility = "visible";
-        ov.style.left = r.left.toFixed(1) + "px";
-        ov.style.top = r.top.toFixed(1) + "px";
-        ov.style.width = r.width.toFixed(1) + "px";
-        ov.style.height = r.height.toFixed(1) + "px";
+        if (useFixed) {
+          ov.style.left = r.left.toFixed(1) + "px";
+          ov.style.top = r.top.toFixed(1) + "px";
+          ov.style.width = r.width.toFixed(1) + "px";
+          ov.style.height = r.height.toFixed(1) + "px";
+        } else {
+          var pr = host.getBoundingClientRect();
+          var sx = host.offsetWidth > 0 ? pr.width / host.offsetWidth : 1;
+          var sy = host.offsetHeight > 0 ? pr.height / host.offsetHeight : 1;
+          if (!isFinite(sx) || sx <= 0) sx = 1;
+          if (!isFinite(sy) || sy <= 0) sy = 1;
+          var localLeft = (r.left - pr.left) / sx - (host.clientLeft || 0) + host.scrollLeft;
+          var localTop = (r.top - pr.top) / sy - (host.clientTop || 0) + host.scrollTop;
+          ov.style.left = localLeft.toFixed(1) + "px";
+          ov.style.top = localTop.toFixed(1) + "px";
+          ov.style.width = (r.width / sx).toFixed(1) + "px";
+          ov.style.height = (r.height / sy).toFixed(1) + "px";
+        }
         ov.style.borderRadius = getComputedStyle(target).borderRadius || "0px";
 
-        var scale = Math.min(r.width / 1280, r.height / 720);
+        var drawW = parseFloat(ov.style.width) || r.width;
+        var drawH = parseFloat(ov.style.height) || r.height;
+        var scale = Math.min(drawW / 1280, drawH / 720);
         if (!isFinite(scale) || scale <= 0) scale = 1;
-        scaler.style.width = Math.ceil(r.width / scale) + "px";
-        scaler.style.height = Math.ceil(r.height / scale) + "px";
+        scaler.style.width = Math.ceil(drawW / scale) + "px";
+        scaler.style.height = Math.ceil(drawH / scale) + "px";
         scaler.style.transform = "translate(-50%, -50%) scale(" + scale.toFixed(5) + ")";
       }
       rafId = requestAnimationFrame(syncPosition);
@@ -2305,36 +2408,18 @@ function relictCopyDiscord(el) {
       if (rafId) cancelAnimationFrame(rafId);
       for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
       timers = [];
-      if (!audioStarted && launched) stopSound(true);
+      if (launched && !finished) stopSound(true);
       if (ov.parentNode) ov.remove();
       if (activeOverlays.get(target) === ov) activeOverlays.delete(target);
-    }
-
-    function onAudioUnlocked() {
-      if (!alive || audioStarted || !launched) return;
-      audioStarted = true;
-      if (Date.now() - startTime > 650) {
-        stopSound(true);
-        playIntroSound("chime");
-      }
     }
 
     function launch() {
       if (!alive || launched) return;
       launched = true;
-      startTime = Date.now();
       populateStreaks(inner);
 
       if (AudioCtx) {
-        try {
-          var ac = ensureAudio();
-          if (ac) {
-            ac.onstatechange = function () {
-              if (ac.state === "running") onAudioUnlocked();
-            };
-            if (playIntroSound("intro")) audioStarted = true;
-          }
-        } catch (e) {}
+        try { playIntroSound(); } catch (e) {}
       }
 
       ov.classList.remove("rxi-p-waiting");
@@ -2348,47 +2433,32 @@ function relictCopyDiscord(el) {
       }, 3000);
       later(function () {
         if (!alive) return;
+        finished = true;
         cleanup();
         if (opts.onDone) opts.onDone();
       }, 3380);
     }
 
-    ov.addEventListener("click", function (e) {
+    // STRICTLY trigger on clicking the ▶ تشغيل button inside the player box
+    playBtn.addEventListener("click", function (e) {
       e.preventDefault();
       e.stopPropagation();
-      if (!launched) {
-        launch();
-      } else if (!audioStarted && pCtx && pCtx.state === "suspended") {
-        pCtx.resume().then(function () {
-          if (pCtx && pCtx.state === "running") onAudioUnlocked();
-        }).catch(function () {});
-      }
+      if (!launched) launch();
     });
 
     ov._rxiCleanup = cleanup;
-    ov._rxiLaunch = launch;
     activeOverlays.set(target, ov);
     syncPosition();
 
+    // Only auto-launch for direct <video> where the user ALREADY clicked the native play button
     if (!opts.waitGate) {
       launch();
-    } else if (AudioCtx && !document.getElementById("relict-intro")) {
-      try {
-        var probe = ensureAudio();
-        if (probe && probe.state === "running") {
-          launch();
-        } else if (probe && probe.resume) {
-          probe.resume().then(function () {
-            if (alive && !launched && probe.state === "running") launch();
-          }).catch(function () {});
-        }
-      } catch (e) {}
     }
 
     return ov;
   }
 
-  // === Native <video> handling (movies, series, anime, HLS, Plyr, Video.js) ===
+  // === Native <video> handling (movies, series, anime direct mp4/m3u8) ===
   document.addEventListener("play", function (e) {
     var v = e.target;
     if (!v || v.tagName !== "VIDEO" || v.hasAttribute("data-rxi-ignore")) return;
@@ -2425,7 +2495,7 @@ function relictCopyDiscord(el) {
     });
   }, true);
 
-  // === External <iframe> player handling (embeds / server switchers) ===
+  // === External <iframe> player handling (BingeAPI, VidLink, VidCore, server/episode switchers) ===
   function isPlayableIframe(frame) {
     if (!frame || frame.tagName !== "IFRAME" || frame.hasAttribute("data-rxi-ignore")) return false;
     if (frame.closest("#relict-intro")) return false;
@@ -2446,11 +2516,12 @@ function relictCopyDiscord(el) {
     if (frame.dataset.rxiPlayedSrc === currentSrc) return;
     if (frame.dataset.rxiDeferredSrc === currentSrc && activeOverlays.has(frame)) return;
 
+    delete frame.dataset.rxiPlayedSrc;
     frame.dataset.rxiDeferredSrc = currentSrc;
     frame.setAttribute("src", "about:blank");
 
-    var waitForHomepage = Boolean(document.getElementById("relict-intro"));
-    var ov = mountPlayerOverlay(frame, {
+    // NEVER auto-launch: wait strictly until user clicks ▶ تشغيل inside the player box
+    mountPlayerOverlay(frame, {
       waitGate: true,
       onPreFinish: function () {
         var real = frame.dataset.rxiDeferredSrc;
@@ -2462,21 +2533,6 @@ function relictCopyDiscord(el) {
         setTimeout(function () { delete frame.dataset.rxiRestoring; }, 200);
       }
     });
-
-    if (waitForHomepage) {
-      var waitTimer = setInterval(function () {
-        if (!document.body.contains(ov)) {
-          clearInterval(waitTimer);
-          return;
-        }
-        if (!document.getElementById("relict-intro")) {
-          clearInterval(waitTimer);
-          if (AudioCtx && pCtx && pCtx.state === "running" && ov._rxiLaunch) {
-            ov._rxiLaunch();
-          }
-        }
-      }, 250);
-    }
   }
 
   function scanAll() {
