@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>يمان سينما | Yaman Cinema</title>
+    <title>Relict TV | Relict TV</title>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon-circle.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -633,8 +633,8 @@
             <a href="/" class="brand">
                 <img src="{{ url_for('static', filename='favicon-circle.png') }}" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
                 <div class="brand-text">
-                    <span class="brand-title">يمان سينما</span>
-                    <span class="brand-sub">YAMAN CINEMA</span>
+                    <span class="brand-title">Relict TV</span>
+                    <span class="brand-sub">Relict TV</span>
                 </div>
             </a>
 
@@ -829,5 +829,29 @@
 
         cards.forEach(card => observer.observe(card));
     </script>
+<!-- === RELICT TV FOOTER === -->
+<footer id="relict-footer" style="margin-top:42px;padding:18px 16px 24px;border-top:1px solid rgba(59,130,246,0.18);background:rgba(5,10,20,0.65);text-align:center;font-family:inherit;direction:rtl;">
+  <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;font-size:13.5px;color:#cbd5e1;">
+    <span style="font-weight:700;color:#e2e8f0;">حقوق المالك: <span style="color:#60a5fa;">يمان</span></span>
+    <span style="opacity:0.35;">|</span>
+    <span onclick="relictCopyDiscord(this)" title="اضغط لنسخ حساب الديسكورد" style="display:inline-flex;align-items:center;gap:6px;background:rgba(88,101,242,0.16);border:1px solid rgba(88,101,242,0.45);color:#c7d2fe;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;">
+      Discord: <code style="color:#fff;font-family:monospace;font-size:13px;direction:ltr;">6enr</code>
+    </span>
+  </div>
+</footer>
+<script>
+function relictCopyDiscord(el) {
+  if (el.dataset.copied) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText("6enr").then(function () {
+      var orig = el.innerHTML;
+      el.dataset.copied = "1";
+      el.textContent = "تم نسخ حساب الديسكورد: 6enr";
+      setTimeout(function () { el.innerHTML = orig; delete el.dataset.copied; }, 1400);
+    });
+  }
+}
+</script>
+<!-- === /RELICT TV FOOTER === -->
 </body>
 </html>
