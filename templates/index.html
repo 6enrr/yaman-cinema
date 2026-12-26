@@ -856,52 +856,86 @@
   100% { opacity: 0; visibility: hidden; pointer-events: none; }
 }
 
-/* === Intro Sound Controls & Restart === */
-#relict-intro.rxi-reset,
-#relict-intro.rxi-reset * {
+/* === Locked Sound Gate (No Skip / No Mute) === */
+html.rxi-lock,
+body.rxi-lock {
+  overflow: hidden !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  touch-action: none !important;
+}
+#relict-intro {
+  cursor: default !important;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+#relict-intro.rxi-waiting {
+  cursor: pointer !important;
   animation: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
-#relict-intro .rxi-controls {
+#relict-intro.rxi-waiting .rxi-aura,
+#relict-intro.rxi-waiting .rxi-stage,
+#relict-intro.rxi-waiting .rxi-stem,
+#relict-intro.rxi-waiting .rxi-bowl,
+#relict-intro.rxi-waiting .rxi-leg,
+#relict-intro.rxi-waiting .rxi-sheen,
+#relict-intro.rxi-waiting .rxi-streak {
+  animation: none !important;
+  opacity: 0 !important;
+}
+#relict-intro:not(.rxi-waiting) .rxi-gate {
+  display: none !important;
+}
+#relict-intro .rxi-gate {
   position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
+  inset: 0;
+  z-index: 20;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 22px;
   direction: rtl;
+  opacity: 0;
+  animation: rxi-gate-in 0.35s ease 0.22s forwards;
 }
-#relict-intro .rxi-sound-btn,
-#relict-intro .rxi-skip-btn {
-  appearance: none;
-  border-radius: 999px;
+#relict-intro .rxi-gate-brand {
   font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 7px 16px;
-  cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-  backdrop-filter: blur(8px);
-}
-#relict-intro .rxi-sound-btn {
-  background: rgba(37, 99, 235, 0.28);
-  border: 1px solid rgba(96, 165, 250, 0.65);
-  color: #e0f2fe;
-  box-shadow: 0 0 18px rgba(37, 99, 235, 0.35);
-}
-#relict-intro .rxi-sound-btn:hover {
-  background: rgba(37, 99, 235, 0.45);
-  transform: scale(1.04);
-}
-#relict-intro .rxi-skip-btn {
-  background: rgba(15, 23, 42, 0.45);
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  color: rgba(203, 213, 225, 0.78);
-}
-#relict-intro .rxi-skip-btn:hover {
-  background: rgba(30, 41, 59, 0.7);
+  font-size: clamp(30px, 6vw, 46px);
+  font-weight: 800;
+  letter-spacing: 1px;
   color: #f8fafc;
+  text-shadow: 0 0 28px rgba(59, 130, 246, 0.55);
+}
+#relict-intro .rxi-gate-btn {
+  appearance: none;
+  border: 1px solid rgba(96, 165, 250, 0.72);
+  background: rgba(37, 99, 235, 0.26);
+  color: #e0f2fe;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 13px 34px;
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 26px rgba(37, 99, 235, 0.42);
+  animation: rxi-gate-pulse 2s ease-in-out infinite;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+#relict-intro .rxi-gate-btn:hover {
+  background: rgba(37, 99, 235, 0.48);
+  transform: scale(1.05);
+}
+@keyframes rxi-gate-in {
+  to { opacity: 1; }
+}
+@keyframes rxi-gate-pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(37, 99, 235, 0.35); transform: scale(1); }
+  50%      { box-shadow: 0 0 38px rgba(96, 165, 250, 0.75); transform: scale(1.04); }
 }
 
 </style>
@@ -909,7 +943,7 @@
 </head>
 <body>
 
-<div id="relict-intro" aria-hidden="true">
+<div id="relict-intro" class="rxi-waiting" aria-hidden="true">
   <div class="rxi-streaks" id="rxi-streaks"></div>
   <div class="rxi-aura"></div>
   <div class="rxi-stage">
@@ -955,9 +989,9 @@
       </g>
     </svg>
   </div>
-  <div class="rxi-controls">
-    <button type="button" id="rxi-sound-btn" class="rxi-sound-btn" style="display:none">🔊 تشغيل مع الصوت</button>
-    <button type="button" id="rxi-skip-btn" class="rxi-skip-btn">تخطي</button>
+  <div class="rxi-gate" id="rxi-gate">
+    <div class="rxi-gate-brand">Relict TV</div>
+    <button type="button" class="rxi-gate-btn" id="rxi-gate-btn">▶ اضغط للدخول</button>
   </div>
 </div>
 <script id="relict-intro-js">
@@ -1036,8 +1070,6 @@
     osc2.stop(start + dur + 0.05);
   }
 
-  window.stopRelictSound = stopSound;
-
   window.playRelictSound = function (mode) {
     try {
       var c = ensureAudio();
@@ -1056,11 +1088,11 @@
       comp.release.setValueAtTime(0.24, t);
 
       var master = c.createGain();
-      master.gain.setValueAtTime(0.86, t);
+      master.gain.setValueAtTime(0.90, t);
       activeMaster = master;
 
       var dry = c.createGain();
-      dry.gain.setValueAtTime(0.72, t);
+      dry.gain.setValueAtTime(0.74, t);
       var wet = c.createGain();
       wet.gain.setValueAtTime(0.42, t);
 
@@ -1096,7 +1128,7 @@
         return c.state === "running";
       }
 
-      // 1) 0.05s: Velvet cinema sub-bass ignition (stem rises)
+      // 1) 0.05s: Velvet cinema sub-bass ignition
       var sub = c.createOscillator();
       var subG = c.createGain();
       sub.type = "sine";
@@ -1104,8 +1136,8 @@
       sub.frequency.exponentialRampToValueAtTime(73.42, t + 0.42);
       sub.frequency.setValueAtTime(73.42, t + 2.2);
       subG.gain.setValueAtTime(0.0001, t + 0.04);
-      subG.gain.exponentialRampToValueAtTime(0.50, t + 0.32);
-      subG.gain.exponentialRampToValueAtTime(0.32, t + 1.65);
+      subG.gain.exponentialRampToValueAtTime(0.52, t + 0.32);
+      subG.gain.exponentialRampToValueAtTime(0.34, t + 1.65);
       subG.gain.exponentialRampToValueAtTime(0.0001, t + 2.85);
       sub.connect(subG);
       subG.connect(dry);
@@ -1124,7 +1156,7 @@
       fifth.start(t + 0.12);
       fifth.stop(t + 2.85);
 
-      // 2) 0.34s: Silk ribbon air whoosh (bowl curves)
+      // 2) 0.34s: Silk ribbon whoosh
       var sw = c.createBufferSource();
       sw.buffer = noiseBuf;
       var swF = c.createBiquadFilter();
@@ -1143,7 +1175,7 @@
       sw.start(t + 0.30);
       sw.stop(t + 1.58);
 
-      // 3) 0.66s: Lush dark-blue Dm(add9) velvet pad (leg locks)
+      // 3) 0.66s: Dark-blue Dm(add9) velvet pad
       var padFilter = c.createBiquadFilter();
       padFilter.type = "lowpass";
       padFilter.Q.setValueAtTime(1.1, t + 0.62);
@@ -1171,13 +1203,13 @@
         }
       }
 
-      // 4) 0.70s -> 1.08s: Signature Relict crystalline glass chime (sheen sweeps)
+      // 4) 0.70s -> 1.08s: Signature crystalline chime
       playGlassNote(bus, 440.00, t + 0.70, 1.50, 0.22);
       playGlassNote(bus, 587.33, t + 0.86, 1.65, 0.24);
       playGlassNote(bus, 659.25, t + 1.08, 1.95, 0.25);
       playGlassNote(bus, 880.00, t + 1.16, 1.85, 0.09);
 
-      // 5) 1.55s: Warp zoom rush (28 streaks fly)
+      // 5) 1.55s: Warp zoom rush
       var wr = c.createBufferSource();
       wr.buffer = noiseBuf;
       var wrF = c.createBiquadFilter();
@@ -1202,7 +1234,7 @@
     }
   };
 
-  // === Intro Visual Controller ===
+  // === Locked Intro Controller (No Skip / No Mute / Full Play) ===
   var el = document.getElementById("relict-intro");
   if (!el) return;
 
@@ -1210,15 +1242,14 @@
   var seen = false;
   try { seen = sessionStorage.getItem("relict_intro_seen") === "1"; } catch (e) {}
   if (seen && !force) {
-    el.classList.add("rxi-hidden");
     el.remove();
     return;
   }
-  try { sessionStorage.setItem("relict_intro_seen", "1"); } catch (e) {}
 
+  // Build 28 warp streaks (paused while rxi-waiting is active)
   var box = document.getElementById("rxi-streaks");
   var colors = ["#0f2978","#1d4ed8","#2563eb","#3b82f6","#60a5fa","#93c5fd","#e0f2fe","#1e3a8a"];
-  if (box) {
+  if (box && !box.children.length) {
     for (var i = 0; i < 28; i++) {
       var s = document.createElement("span");
       s.className = "rxi-streak";
@@ -1238,53 +1269,75 @@
     }
   }
 
-  var soundBtn = document.getElementById("rxi-sound-btn");
-  var skipBtn = document.getElementById("rxi-skip-btn");
-  var closeTimer = setTimeout(function () { if (el.parentNode) el.remove(); }, 3300);
+  var launched = false;
+  var finishTimer = null;
 
-  function closeIntro() {
-    clearTimeout(closeTimer);
-    stopSound(false);
+  function unlockScroll() {
+    document.documentElement.classList.remove("rxi-lock");
+    if (document.body) document.body.classList.remove("rxi-lock");
+  }
+
+  function blockEvent(e) {
     if (!el || !el.parentNode) return;
-    el.style.transition = "opacity 0.25s ease";
-    el.style.opacity = "0";
-    setTimeout(function () { if (el.parentNode) el.remove(); }, 260);
+    e.preventDefault();
+    e.stopPropagation();
+    if (!launched && (e.key === "Enter" || e.key === " " || e.key === "Spacebar")) {
+      launchIntro();
+    }
   }
 
-  function restartWithSound() {
-    clearTimeout(closeTimer);
-    if (soundBtn) soundBtn.style.display = "none";
-    el.style.transition = "";
-    el.style.opacity = "";
-    el.classList.add("rxi-reset");
+  function finishIntro() {
+    clearTimeout(finishTimer);
+    document.removeEventListener("keydown", blockEvent, true);
+    unlockScroll();
+    if (el && el.parentNode) el.remove();
+  }
+
+  function launchIntro() {
+    if (launched || !el || !el.parentNode) return;
+    launched = true;
+    try { sessionStorage.setItem("relict_intro_seen", "1"); } catch (e) {}
+
+    if (AudioCtx) {
+      try {
+        var ac = ensureAudio();
+        if (ac && ac.state === "suspended") ac.resume().catch(function () {});
+        window.playRelictSound("intro");
+      } catch (e) {}
+    }
+
+    el.classList.remove("rxi-waiting");
     void el.offsetWidth;
-    el.classList.remove("rxi-reset");
-    window.playRelictSound("intro");
-    closeTimer = setTimeout(function () { if (el.parentNode) el.remove(); }, 3350);
+    finishTimer = setTimeout(finishIntro, 3350);
   }
 
-  if (soundBtn) {
-    soundBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      restartWithSound();
-    });
-  }
-  if (skipBtn) {
-    skipBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      closeIntro();
-    });
-  }
-  el.addEventListener("click", closeIntro);
+  // Lock page completely until full sound+animation finishes
+  document.documentElement.classList.add("rxi-lock");
+  if (document.body) document.body.classList.add("rxi-lock");
+  document.addEventListener("keydown", blockEvent, true);
+  el.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!launched) launchIntro();
+  });
 
-  // Attempt autoplay; if browser blocks audio, reveal sleek unmute+replay pill
-  var played = window.playRelictSound("intro");
-  if (!played) {
-    setTimeout(function () {
-      if (el.parentNode && (!ctx || ctx.state !== "running") && soundBtn) {
-        soundBtn.style.display = "inline-flex";
+  // Try autoplay; if browser allows sound immediately, launch straight into intro
+  if (!AudioCtx) {
+    launchIntro();
+  } else {
+    try {
+      var probe = ensureAudio();
+      if (probe && probe.state === "running") {
+        launchIntro();
+      } else if (probe && probe.resume) {
+        var res = probe.resume();
+        if (res && typeof res.then === "function") {
+          res.then(function () {
+            if (!launched && probe.state === "running") launchIntro();
+          }).catch(function () {});
+        }
       }
-    }, 180);
+    } catch (e) {}
   }
 })();
 </script>
